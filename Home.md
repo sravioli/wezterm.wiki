@@ -1,1 +1,1 @@
-Welcome to the wezterm wiki!
+Welcome to my wezterm config wiki!
