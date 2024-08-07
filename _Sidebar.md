@@ -13,10 +13,11 @@
 - [`Logger`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Logger)
 - [`Picker`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Picker)
 
+</details>
+
 <details>
 <summary><h3>Functions<h3></summary>
 
 - WiP
 
-</details>
 </details>
