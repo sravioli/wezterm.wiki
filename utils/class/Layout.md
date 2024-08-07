@@ -144,8 +144,3 @@ Logs the layout to Wezterm's debug console.
 ~~~lua
 layout:debug(true)
 ~~~
-
----
-
-This module is licensed under the GNU General Public License v3.0.  For more
-information, refer to the [license](https://github.com/sravioli/wezterm/blob/main/.github/license).
