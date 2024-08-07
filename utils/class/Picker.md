@@ -236,7 +236,7 @@ function is private.
 - `Overrides` \[`table`\] - Wezterm's configuration overrides.
 - `opts` \[`PickList.Opts`\] - objects that could be useful for activation.
 
-### `pick`
+### `:pick()`
 
 Invokes the picker.
 
