@@ -18,6 +18,6 @@
 <details>
 <summary><strong>Functions<strong></summary>
 
-- WiP
+- [`Misc`](https://github.com/sravioli/wezterm/wiki/Utils.Fn)
 
 </details>
