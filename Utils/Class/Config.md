@@ -23,15 +23,15 @@ return Config:add("config"):add "mappings"
 
 ### `:new()`
 
-Initializes a new `Config` object. This method creates a new Wezterm
+Initializes a new `Config` object.  This method creates a new Wezterm
 configuration object and sets it to strict mode if `wezterm.config_builder()`
 is available.
 
-#### Returns
+**Returns:**
 
-- `Utils.Class.Config`: A new instance of the Wezterm configuration.
+- `instance` \[`Utils.Class.Config`\] - new class instance.
 
-#### Example
+**Example:**
 
 ~~~lua
 local Config = require("utils.class.config")
@@ -40,19 +40,19 @@ local config = Config:new()
 
 ### `:add(spec)`
 
-Adds a module to the Wezterm configuration. This function allows you to extend
-the Wezterm configuration by adding new options from a specified module. You can
+Adds a module to the Wezterm configuration.  This function allows you to extend
+the Wezterm configuration by adding new options from a specified module.  You can
 provide either a string (Lua `require()` path) or a table.
 
-#### Parameters
+**Parameters:**
 
-- `spec` (string|table): Lua `require()` path to a config table or a config table.
+- `spec` \[`string`|`table`\] - Lua `require()` path to a table or a table.
 
-#### Returns
+**Returns:**
 
-- `Utils.Class.Config`: The modified Config object with the new options.
+- `self` \[`Utils.Class.Config`\] - updatet class instance with the new options.
 
-#### Example
+**Example:**
 
 ~~~lua
 local Config = require("utils.class.config")
@@ -64,33 +64,11 @@ config:add({
 }) -- Adds configuration directly from a table
 ~~~
 
-## Example Usage
-
-Here is an example of how to use the `Utils.Class.Config` class to create and
-extend a Wezterm configuration:
-
-~~~lua
-local Config = require("utils.class.config")
-local config = Config:new()
-
--- Adding configuration from a module
-config:add("my.config.module")
-
--- Adding configuration directly from a table
-config:add({
-  font_size = 14,
-  color_scheme = "Dracula"
-})
-
-return config
-~~~
-
 ## Known Issues
 
 - Calling `:add(spec)` with spec as a `Utils.Class.Config` object does not work.
 
 ---
 
-This module is licensed under the GNU General Public License v3.0. For more
-information, refer to the
-[license](https://github.com/sravioli/wezterm/blob/main/.github/license) file
+This module is licensed under the GNU General Public License v3.0.  For more
+information, refer to the [license](https://github.com/sravioli/wezterm/blob/main/.github/license).
