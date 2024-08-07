@@ -1,5 +1,3 @@
-# Utils.Class.Config
-
 ## Overview
 
 This class allows you to create a new Wezterm configuration object and extend it

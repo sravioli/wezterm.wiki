@@ -1,5 +1,3 @@
-# Utils.Class.Picker
-
 ## Overview
 
 The `Utils.Class.Picker` module is a Lua class designed to facilitate the

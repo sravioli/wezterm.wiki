@@ -1,5 +1,3 @@
-# Utils.Class.Layout
-
 ## Overview
 
 The `Utils.Class.Layout` module is a Lua class designed to simplify the creation

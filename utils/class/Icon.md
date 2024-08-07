@@ -1,5 +1,3 @@
-# Utils.Class.Icons
-
 ## Overview
 
 The `Utils.Class.Icons` module is a Lua class designed to provide a comprehensive

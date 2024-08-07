@@ -1,5 +1,3 @@
-# Utils.Class.Logger
-
 ## Overview
 
 The `Utils.Class.Logger` module is a Lua class designed to facilitate logging in
