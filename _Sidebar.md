@@ -5,7 +5,7 @@
 </div>
 
 <details>
-<summary><h3>Class<h3></summary>
+<summary><strong>Class<strong></summary>
 
 - [`Icon`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Icon)
 - [`Config`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Config)
@@ -16,7 +16,7 @@
 </details>
 
 <details>
-<summary><h3>Functions<h3></summary>
+<summary><strong>Functions<strong></summary>
 
 - WiP
 
