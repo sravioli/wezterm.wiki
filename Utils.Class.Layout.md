@@ -9,20 +9,32 @@ objects by providing a clear and concise API.
 ## Usage
 
 ~~~lua
-local Layout = require "utils.class.layout"
-local layout = Layout:new "ExampleLayout"
+-- Layout used when formatting the tab title.
+-- Some code has been removed.
 
-layout:push("Black", "White", "Hello, Wezterm!", { "Bold", "Italic" })
-layout:push("Red", "Blue", "Another text", { "Underline", "Single" })
+local wt = require "wezterm"
 
--- Format and print the layout
-print(layout:format())
+local Utils = require "utils"
+local str = Utils.fn.str
+local Icon = Utils.class.icon
+local tabicons = Icon.Sep.tb
 
--- Clear the layout
-layout:clear()
+wt.on("format-tab-title", function(tab, _, _, config, hover, max_width)
+  -- [...]
 
--- Debug the layout
-layout:debug(true)
+  local Title = Utils.class.layout:new "TabTitle"
+
+  -- [...]
+
+  local title = str.format_tab_title(tab, config, max_width)
+
+  Title:push(bg, fg, tab_idx == 0 and tabicons.leftmost or tabicons.left, attributes)
+  Title:push(fg, bg, (unseen_output and Icon.Notification or Icon.Nums[tab_idx + 1] or "") .. " ", attributes)
+  Title:push(fg, bg, title, attributes)
+  Title:push(bg, fg, Icon.Sep.block .. tabicons.right, attributes)
+
+  return Title
+end)
 ~~~
 
 ## Features
@@ -65,18 +77,19 @@ The class supports the following attributes for text styling:
 
 Creates a new `Utils.Class.Layout` instance.
 
-**Parameters:**
+#### Parameters
 
-- `name` \[string\] (_optional_) - name of the layout for logging purposes.
+- `name` \[`string`\] (_optional_) - (default: `"Layout"`) name of the layout; used
+  when logging.
 
-**Returns:**
+#### Returns
 
 - `instance` \[`Utils.Class.Layout`\] - new class instance.
 
-**Example:**
+#### Usage
 
 ~~~lua
-local layout = Layout:new("MyLayout")
+local layout = Layout:new("LeftStatus")
 ~~~
 
 ### `:push(background, foreground, text, attributes?)`
@@ -84,18 +97,18 @@ local layout = Layout:new("MyLayout")
 Adds a text element to the layout with specified background and foreground colors
 and optional attributes.
 
-**Parameters:**
+#### Parameters
 
-- `background` \[`string`\] - Background color of the element.
-- `foreground` \[`string`\] - Foreground color of the element.
-- `text` \[`string`\] - Text to be added.
-- `attributes?` \[`table`\] (_optional_) - Table of attributes to style the text.
+- `background` \[`string`\] - background color of the element
+- `foreground` \[`string`\] - foreground color of the element
+- `text` \[`string`\] - text to add.
+- `attributes` \[`table`\] (_optional_) - list of attributes to style `text`.
 
-**Returns:**
+#### Returns
 
 - `self` \[`Utils.Class.Layout`\] - updated class instance.
 
-**Example:**
+#### Usage
 
 ~~~lua
 layout:push("Black", "White", "Hello World", { "Bold", "Italic" })
@@ -105,11 +118,11 @@ layout:push("Black", "White", "Hello World", { "Bold", "Italic" })
 
 Clears all elements from the layout.
 
-**Returns:**
+#### Returns
 
 - `self` \[`Utils.Class.Layout`\] - cleared class instance.
 
-**Example:**
+#### Usage
 
 ~~~lua
 layout:clear()
@@ -119,11 +132,11 @@ layout:clear()
 
 Formats the layout using Wezterm's `wezterm.format()`.
 
-**Returns:**
+#### Returns
 
 - `format` \[`string`\] - formatted layout.
 
-**Example:**
+#### Usage
 
 ~~~lua
 local formatted = layout:format()
@@ -133,11 +146,11 @@ local formatted = layout:format()
 
 Logs the layout to Wezterm's debug console.
 
-**Parameters:**
+#### Parameters
 
 - `formatted` \[`Boolean`\] (_optional_) - whether to log layout formatted or not.
 
-**Example:**
+#### Usage
 
 ~~~lua
 layout:debug(true)

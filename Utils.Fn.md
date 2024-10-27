@@ -1,7 +1,7 @@
 ## Overview
 
 The `Utils.Fn` module offers a collection of utility functions designed to
-simplify common tasks in Lua, especially within the Wezterm environment. These
+simplify common tasks in Lua, especially within the Wezterm environment.  These
 functions provide functionality for table operations, function memoization, and
 other essential utilities.
 
@@ -34,7 +34,7 @@ areas of functionality.
 ### Data Structures
 
 The `Utils.Fn` class uses standard Lua tables and functions to provide its
-features. It does not introduce complex custom data structures but leverages
+features.  It does not introduce complex custom data structures but leverages
 Lua's built-in types effectively.
 
 #### `Utils.Fn`

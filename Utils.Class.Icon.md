@@ -1,10 +1,10 @@
 ## Overview
 
-The `Utils.Class.Icons` module is a Lua class designed to provide a comprehensive
-set of icons for various elements within Wezterm.  This class includes icons for
+The `Utils.Class.Icons` module is designed to provide a comprehensive set of
+icons for various elements within Wezterm.  This class includes icons for
 separators, battery states, numbers, and program-specific icons.  It leverages
-Nerd Fonts to ensure a consistent and visually appealing set of icons across the
-terminal.
+`wezterm.nerdfonts` to ensure a consistent and visually appealing set of icons
+across the terminal.
 
 ## Usage
 
@@ -29,120 +29,140 @@ local bash_icon = Icons.Progs["bash"]
 local notification_icon = Icons.Notification
 ~~~
 
-## Features
-
-- **Tab Bar Separators**: Icons for leftmost, left, and right separators.
-- **Status Bar Separators**: Icons for left, right, and modal separators.
-- **Battery Icons**: Icons for full, charging, and discharging battery states.
-- **Numeric Icons**: A set of numeric icons from 1 to 10.
-- **Program Icons**: Icons associated with specific programs and commands.
-- **Notification Icon**: An icon for notifications.
-
 ## Class Structure
 
 The `Utils.Class.Icons` class is structured into several sub-classes, each
 providing a specific set of icons.
 
-### Icons.Sep
+### `Notification`
 
-This class provides icons for separators used in the tab bar and status bar.
+Icons to use when an unseen notification is present.
 
-- **Tab Bar Separators (`tb`)**
-  - `leftmost`: `▐`
-  - `left`: ``
-  - `right`: ``
-- **Status Bar Separators (`sb`)**
-  - `left`: ``
-  - `right`: ``
-  - `modal`: ``
-- **Block Separator**
-  - `block`: `█`
+~~~lua
+nf.cod_circle_small_filled
+~~~
 
-### Icons.Bat
+### `Sep`
 
-This class provides icons for different battery states, including full, charging,
-and discharging.
+This sub-class provides various icons to use as separators between various status
+bar or tab bar elements.
 
-- **Full Battery (`Full`)**
-  - `100`: `󰁹`
-- **Charging Battery (`Charging`)**
-  - `00`: `󰂃`
-  - `10`: `󰢜`
-  - `20`: `󰂆`
-  - `30`: `󰂇`
-  - `40`: `󰂈`
-  - `50`: `󰢝`
-  - `60`: `󰂉`
-  - `70`: `󰢞`
-  - `80`: `󰂊`
-  - `90`: `󰂋`
-  - `100`: `󰂅`
-- **Discharging Battery (`Discharging`)**
-  - `00`: `󰂎`
-  - `10`: `󰁺`
-  - `20`: `󰁻`
-  - `30`: `󰁼`
-  - `40`: `󰁽`
-  - `50`: `󰁾`
-  - `60`: `󰁿`
-  - `70`: `󰂀`
-  - `80`: `󰂁`
-  - `90`: `󰂂`
-  - `100`: `󰁹`
+~~~lua
+{
+  block = "█",
 
-### Icons.Nums
+  sb = {
+    left = nf.pl_left_hard_divider,
+    right = nf.pl_right_hard_divider,
+    modal = nf.ple_forwardslash_separator,
+  },
 
-This class provides a set of numeric icons.
+  tb = {
+    leftmost = "▐",
+    left = nf.ple_upper_right_triangle,
+    right = nf.ple_lower_left_triangle,
+  },
+}
+~~~
 
-- `1`: `󰬺`
-- `2`: `󰬻`
-- `3`: `󰬼`
-- `4`: `󰬽`
-- `5`: `󰬾`
-- `6`: `󰬿`
-- `7`: `󰭀`
-- `8`: `󰭁`
-- `9`: `󰭂`
-- `10`: `󰿩`
+### `Bat`
 
-### Icons.Progs
+This sub-class provides icons for different battery states, including full,
+charging, and discharging.
 
-This class provides icons associated with specific programs and commands.
+~~~lua
+{
+  Full = {
+    ["100"] = nf.md_battery,
+  },
 
-- `cmd.exe`: `󰲍`
-- `Topgrade`: `󰎤`
-- `bash`: `󰲬`
-- `btm`: `󰢀`
-- `cargo`: `󰛢`
-- `curl`: `󰘧`
-- `docker`: `󰡁`
-- `docker-compose`: `󰡁`
-- `fish`: `󰲫`
-- `gh`: `󰓿`
-- `git`: `󰓼`
-- `go`: `󰛶`
-- `htop`: `󰲵`
-- `btop`: `󰢁`
-- `kubectl`: `󰡁`
-- `kuberlr`: `󰡁`
-- `lazydocker`: `󰡁`
-- `lua`: `󰛴`
-- `python`: `󰛿`
-- `perl`: `󰚁`
-- `make`: `󰛷`
-- `node`: `󰓾`
-- `nvim`: `󰓲`
-- `pacman`: `󰓻`
-- `paru`: `󰓻`
-- `psql`: `󰛟`
-- `pwsh.exe`: `󰲍`
-- `ruby`: `󰲴`
-- `sudo`: `󰙴`
-- `vim`: `󰓽`
-- `wget`: `󰛹`
-- `zsh`: `󰘡`
-- `lazygit`: `󰓿`
+  Charging = {
+    ["00"] = nf.md_battery_alert,
+    ["10"] = nf.md_battery_charging_10,
+    ["20"] = nf.md_battery_charging_20,
+    ["30"] = nf.md_battery_charging_30,
+    ["40"] = nf.md_battery_charging_40,
+    ["50"] = nf.md_battery_charging_50,
+    ["60"] = nf.md_battery_charging_60,
+    ["70"] = nf.md_battery_charging_70,
+    ["80"] = nf.md_battery_charging_80,
+    ["90"] = nf.md_battery_charging_90,
+    ["100"] = nf.md_battery_charging_100,
+  },
 
-### Notification Icon
+  Discharging = {
+    ["00"] = nf.md_battery_outline,
+    ["10"] = nf.md_battery_10,
+    ["20"] = nf.md_battery_20,
+    ["30"] = nf.md_battery_30,
+    ["40"] = nf.md_battery_40,
+    ["50"] = nf.md_battery_50,
+    ["60"] = nf.md_battery_60,
+    ["70"] = nf.md_battery_70,
+    ["80"] = nf.md_battery_80,
+    ["90"] = nf.md_battery_90,
+    ["100"] = nf.md_battery,
+  },
+}
+~~~
 
-- `Notification`: ``
+### `Nums`
+
+This sub-class provides a set of numeric icons.
+
+~~~lua
+{
+  nf.md_numeric_1,
+  nf.md_numeric_2,
+  nf.md_numeric_3,
+  nf.md_numeric_4,
+  nf.md_numeric_5,
+  nf.md_numeric_6,
+  nf.md_numeric_7,
+  nf.md_numeric_8,
+  nf.md_numeric_9,
+  nf.md_numeric_10,
+}
+~~~
+
+### `Progs`
+
+This sub-class provides icons associated with specific programs and commands.
+
+~~~lua
+{
+  ["C:\\WINDOWS\\system32\\cmd.exe"] = nf.md_console_line,
+  ["Topgrade"] = nf.md_rocket_launch,
+  ["bash"] = nf.cod_terminal_bash,
+  ["btm"] = nf.md_chart_donut_variant,
+  ["cargo"] = nf.dev_rust,
+  ["curl"] = nf.mdi_flattr,
+  ["docker"] = nf.linux_docker,
+  ["docker-compose"] = nf.linux_docker,
+  ["fish"] = nf.md_fish,
+  ["gh"] = nf.dev_github_badge,
+  ["git"] = nf.dev_git,
+  ["go"] = nf.seti_go,
+  ["htop"] = nf.md_chart_areaspline,
+  ["btop"] = nf.md_chart_areaspline,
+  ["kubectl"] = nf.linux_docker,
+  ["kuberlr"] = nf.linux_docker,
+  ["lazydocker"] = nf.linux_docker,
+  ["lua"] = nf.seti_lua,
+  ["python"] = nf.seti_python,
+  ["perl"] = nf.seti_perl,
+  ["make"] = nf.seti_makefile,
+  ["node"] = nf.md_nodejs,
+  ["nvim"] = nf.custom_neovim,
+  ["pacman"] = "󰮯 ",
+  ["paru"] = "󰮯 ",
+  ["psql"] = nf.dev_postgresql,
+  ["pwsh.exe"] = nf.md_console,
+  ["ruby"] = nf.cod_ruby,
+  ["sudo"] = nf.fa_hashtag,
+  ["vim"] = nf.dev_vim,
+  ["wget"] = nf.mdi_arrow_down_box,
+  ["zsh"] = nf.dev_terminal,
+  ["lazygit"] = nf.cod_github,
+}
+~~~

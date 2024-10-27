@@ -38,12 +38,12 @@ a list of choices for user selection, leveraging Wezterm's capabilities.
 ### Data Structures
 
 The `Utils.Class.Picker` class uses several key data structures to manage
-choices and facilitate the selection process. Understanding these structures is
+choices and facilitate the selection process.  Understanding these structures is
 crucial for effectively utilizing the picker.
 
 #### `Choice`
 
-A `Choice` represents an individual selectable item in the picker. Each choice
+A `Choice` represents an individual selectable item in the picker.  Each choice
 consists of:
 
 - `id` \[`string`\] - unique identifier for the choice.
@@ -99,7 +99,7 @@ choices for the picker.
 ##### `PickList.Opts`
 
 `PickList.Opts` is a table of options passed to the `PickList.activate()`
-function. It includes:
+function.  It includes:
 
 - `window` \[`wt.Window`\] - Wezterm window instance.
 - `pane` \[`wt.Pane`\] - Wezterm pane instance.
@@ -109,7 +109,7 @@ function. It includes:
 ##### `PickList.getReturn`
 
 `PickList.getReturn` represents the return type of the `PickList.get()` function
-in a `PickList`. It can be either:
+in a `PickList`.  It can be either:
 
 - `string` - single choice identifier.
 - `table` - table containing:
@@ -170,9 +170,9 @@ Creates a new `Utils.Class.Picker` instance.
 **Parameters:**
 
 - `opts` \[`Utils.Class.Picker`\] - configuration options for the picker:
-  - `subdir` \[`string`\] - name of the picker module subdirectory. The picker
+  - `subdir` \[`string`\] - name of the picker module subdirectory.  The picker
     searches subdirectories in the `./picker/assets/` directory.
-  - `title` \[`string`\] (_optional_) - title of the picker window. Default:
+  - `title` \[`string`\] (_optional_) - title of the picker window.  Default:
     `"Pick a value"`
   - `build` \[`function`\] (_optional_) exposes the internal private choices
     table to allow the user to dynamically modify it.
@@ -193,13 +193,13 @@ Creates a new `Utils.Class.Picker` instance.
       - `result` \[`boolean`\] - result of the comparison between the two
         elements.
   - `fuzzy` \[`boolean`\] (_optional_) - whether to enable or disable fuzzy
-    matching. Default: `false`.
+    matching.  Default: `false`.
   - `alphabet` \[`string`\] (_optional_) - Custom alphabet for input selection.
     Useful when `fuzzy = false` Default: `"1234567890abcdefghilmnopqrstuvwxyz"`.
-  - `description` \[`string`\] (_optional_) - description. Default: `"Select an
+  - `description` \[`string`\] (_optional_) - description.  Default: `"Select an
     item."`.
   - `fuzzy_description` \[`string`\] (_optional_) - description when fuzzy
-    matching is enabled. Default: `"Fuzzy matching: "`.
+    matching is enabled.  Default: `"Fuzzy matching: "`.
 
 **Returns:**
 
@@ -217,7 +217,7 @@ local picker = Picker:new({
 
 ### `:register(name)`
 
-Registers a module by requiring it and filling the `__choices` table. This
+Registers a module by requiring it and filling the `__choices` table.  This
 function is private.
 
 **Parameters:**
@@ -226,7 +226,7 @@ function is private.
 
 ### `:select(overrides, opts)`
 
-Activates the selected module. Acts as a wrapper to `PickList.activate()`. This
+Activates the selected module.  Acts as a wrapper to `PickList.activate()`.  This
 function is private.
 
 **Parameters:**

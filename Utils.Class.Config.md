@@ -1,7 +1,6 @@
 ## Overview
 
-This class allows you to create a new Wezterm configuration object and extend it
-with additional modules.
+This class allows you to create a new Wezterm configuration object.
 
 ## Usage
 
@@ -21,15 +20,16 @@ return Config:add("config"):add "mappings"
 
 ### `:new()`
 
-Initializes a new `Config` object.  This method creates a new Wezterm
-configuration object and sets it to strict mode if `wezterm.config_builder()`
-is available.
+> Creates a new class instance.  If
+> [`wezterm.config_builder()`](https://wezfurlong.org/wezterm/config/lua/wezterm/config_builder.html)
+> is available it will use it and then enable strict mode to promote warning
+> messages to error ones.
 
-**Returns:**
+#### Returns
 
-- `instance` \[`Utils.Class.Config`\] - new class instance.
+- `instance` \[`Utils.Class.Config`\] - newly created class instance.
 
-**Example:**
+#### Usage
 
 ~~~lua
 local Config = require("utils.class.config")
@@ -38,17 +38,16 @@ local config = Config:new()
 
 ### `:add(spec)`
 
-Adds a module to the Wezterm configuration.  This function allows you to extend
-the Wezterm configuration by adding new options from a specified module.  You can
-provide either a string (Lua `require()` path) or a table.
+Extends the class instance with the given table.  You can provide either a string
+(Lua `require()` path) or a table.
 
-**Parameters:**
+#### Parameters
 
 - `spec` \[`string`|`table`\] - Lua `require()` path to a table or a table.
 
 **Returns:**
 
-- `self` \[`Utils.Class.Config`\] - updatet class instance with the new options.
+- `self` \[`Utils.Class.Config`\] - updated class instance with the new options.
 
 **Example:**
 
@@ -61,7 +60,3 @@ config:add({
   color_scheme = "Dracula"
 }) -- Adds configuration directly from a table
 ~~~
-
-## Known Issues
-
-- Calling `:add(spec)` with spec as a `Utils.Class.Config` object does not work.
