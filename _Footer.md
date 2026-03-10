@@ -1,1 +1,1 @@
-Licensed under [GNU GPLv3](https://github.com/sravioli/wezterm/blob/main/.github/license) · Docs for [sravioli/wezterm](https://github.com/sravioli/wezterm)
+<a href="https://github.com/sravioli/wezterm/wiki">sravioli/wezterm's wiki</a> © 2026 by <a href="https://github.com/sravioli">sravioli</a> is licensed under <a href="https://creativecommons.org/licenses/by-nc/4.0/">Creative Commons Attribution-NonCommercial 4.0 International</a>
