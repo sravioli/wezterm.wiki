@@ -6,14 +6,15 @@ pickers**, and **custom colorschemes**.
 
 ## Using the override system
 
-The `overrides/` directory is git-ignored and supports three override targets.
+The `overrides/` directory is git-ignored and supports four override targets.
 Each target has an `init.lua` entry point that is loaded via `require`:
 
 | Override | Entry point | What it overrides | Merge strategy |
 |----------|-------------|-------------------|----------------|
-| `overrides/config/init.lua` | `require "overrides.config"` | Final WezTerm config values | `tbl.merge` onto final config |
+| `overrides/config/init.lua` | `require "overrides.config"` | Final WezTerm config values (non-keymap) | `tbl.merge("force", final_config, overrides)` |
 | `overrides/opts/init.lua` | `require "overrides.opts"` | Option tables (`opts/`) | Deep merge with `"force"` (your values win) |
 | `overrides/events/init.lua` | `require "overrides.events"` | Event handler behavior | Loaded via `pcall` |
+| `overrides/mappings/init.lua` | `require "overrides.mappings"` | `keys` + `key_tables` transformations | Applied by `utils.keymapper.apply_overrides()` |
 
 ### Overriding options
 
@@ -107,6 +108,9 @@ return {
 }
 ```
 
+`overrides/config/init.lua` cannot define `keys` or `key_tables`. Use
+`overrides/mappings/init.lua` for all keybinding changes.
+
 ### Overriding events
 
 Create `overrides/events/init.lua`. It is loaded via `pcall` at the end of
@@ -167,19 +171,66 @@ hints.
 
 ### Adding bindings via overrides
 
-You can also add keybindings through the config override system. Create
-`overrides/config/init.lua`:
+Use the dedicated mappings override system in `overrides/mappings/init.lua`:
 
 ```lua
--- overrides/config/init.lua
+-- overrides/mappings/init.lua
 local act = require("wezterm").action
-local key = require("utils.keymapper")
 
-local keys = {}
-key.map("<C-S-d>", act.ShowDebugOverlay, keys)
-key.map("<C-S-o>", act.ShowLauncherArgs { flags = "FUZZY" }, keys)
+return {
+  enabled = {
+    keys = true,
+    key_tables = true,
+  },
 
-return { keys = keys }
+  keys = {
+    disable = { "<C-S-l>" },
+    override = {
+      ["<C-S-d>"] = { rhs = act.ShowDebugOverlay, desc = "debug overlay" },
+    },
+    add = {
+      { "<C-S-o>", act.ShowLauncherArgs { flags = "FUZZY" }, "launcher" },
+    },
+  },
+
+  key_tables = {
+    window_mode = {
+      disable = { "q" },
+      override = {
+        ["v"] = { rhs = act.SplitHorizontal { domain = "CurrentPaneDomain" }, desc = "vsplit" },
+      },
+      add = {
+        { "n", act.SpawnWindow, "new window" },
+      },
+    },
+  },
+}
+```
+
+`overrides/config/init.lua` cannot define `keys` or `key_tables`.
+
+### Disabling all keymaps in one table
+
+To disable an entire modal table:
+
+```lua
+-- overrides/mappings/init.lua
+return {
+  key_tables = {
+    window_mode = { enabled = false },
+  },
+}
+```
+
+To disable all modal tables globally:
+
+```lua
+-- overrides/mappings/init.lua
+return {
+  enabled = {
+    key_tables = false,
+  },
+}
 ```
 
 ---

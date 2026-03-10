@@ -140,13 +140,88 @@ easier to launch it from the command palette (`<C-S-p>`).
 For a direct keybinding via overrides:
 
 ```lua
--- overrides/config/init.lua
-local key = require "utils.keymapper"
-local keys = {}
+-- overrides/mappings/init.lua
+return {
+  keys = {
+    add = {
+      { "<leader>g", require("picker.gpu"):pick(), "gpu picker" },
+    },
+  },
+}
+```
 
-key.map("<leader>g", require("picker.gpu"):pick(), keys)
+---
 
-return { keys = keys }
+## Keymap recipes
+
+All keymap overrides belong in `overrides/mappings/init.lua`.
+
+### Disable one default binding
+
+```lua
+-- overrides/mappings/init.lua
+return {
+  keys = {
+    disable = { "<C-S-l>" },
+  },
+}
+```
+
+### Disable an entire key table
+
+```lua
+-- overrides/mappings/init.lua
+return {
+  key_tables = {
+    window_mode = { enabled = false },
+  },
+}
+```
+
+### Disable all modal key tables
+
+```lua
+-- overrides/mappings/init.lua
+return {
+  enabled = {
+    key_tables = false,
+  },
+}
+```
+
+### Replace an existing mapping
+
+```lua
+-- overrides/mappings/init.lua
+local act = require("wezterm").action
+
+return {
+  key_tables = {
+    window_mode = {
+      override = {
+        ["v"] = { rhs = act.SplitHorizontal { domain = "CurrentPaneDomain" }, desc = "vsplit" },
+      },
+    },
+  },
+}
+```
+
+### Disable all default `keys` and keep only your own
+
+```lua
+-- overrides/mappings/init.lua
+local act = require("wezterm").action
+
+return {
+  enabled = {
+    keys = false,
+  },
+  keys = {
+    add = {
+      { "<leader>h", act.ActivateKeyTable { name = "help_mode", one_shot = true }, "help" },
+    },
+  },
+}
 ```
 
 ---

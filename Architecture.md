@@ -74,6 +74,7 @@ picker/                      -- Interactive picker definitions
 overrides/                   -- User customization (git-ignored)
   config/                    -- Config value overrides (merged at init)
   events/                    -- Event handler overrides
+  mappings/                  -- Keymap overrides (keys + key_tables)
   opts/                      -- Option overrides (deep-merged with "force")
 ```
 
@@ -106,26 +107,34 @@ wezterm.lua
             '--> :init()
                   |--> Shallow-merges all queued modules
                   |--> Applies overrides/config (if present)
-                  '--> Wraps result in wezterm.config_builder()
+                '--> Wraps result in wezterm.config_builder()
+
+      wezterm.lua (post-init)
+        |
+        '--> Applies overrides/mappings via utils.keymapper.apply_overrides()
 ```
 
 ## Override system
 
 The `overrides/` directory is **git-ignored** and lets you customize behavior
-without editing core files. There are three override targets, each with its own
+without editing core files. There are four override targets, each with its own
 entry point and merge strategy:
 
 | Override | Entry point | Merge point | Strategy |
 |----------|-------------|-------------|----------|
-| `overrides/config/init.lua` | `require "overrides.config"` | `Configuration:init()` | `tbl.merge` onto final config |
+| `overrides/config/init.lua` | `require "overrides.config"` | `Configuration:init()` | `tbl.merge("force", final_config, overrides)` |
 | `overrides/opts/init.lua` | `require "overrides.opts"` | `opts/init.lua` | `tbl.merge("force", opts, overrides)` |
 | `overrides/events/init.lua` | `require "overrides.events"` | `events/init.lua` | `pcall` — silently skipped if absent |
+| `overrides/mappings/init.lua` | `require "overrides.mappings"` | `wezterm.lua` (after config init) | `utils.keymapper.apply_overrides(config, overrides)` |
 
 ### overrides/config
 
 The entry point is `overrides/config/init.lua`. It must return a flat table of
-WezTerm config keys. This table is merged (via `tbl.merge`) onto the final
-configuration at the end of `Configuration:init()`.
+WezTerm config keys. This table is merged (via `tbl.merge("force", ...)`) onto
+the final configuration at the end of `Configuration:init()`.
+
+`overrides/config` cannot define `keys` or `key_tables`; keymaps are handled by
+`overrides/mappings`.
 
 ```lua
 -- overrides/config/init.lua
@@ -188,6 +197,30 @@ modules or overriding behavior:
 ```lua
 -- overrides/events/init.lua
 require "overrides.events.my-custom-event"
+```
+
+### overrides/mappings
+
+The entry point is `overrides/mappings/init.lua`. It controls keybindings in a
+single place, for both top-level `keys` and modal `key_tables`.
+
+```lua
+-- overrides/mappings/init.lua
+return {
+  enabled = {
+    keys = true,
+    key_tables = true,
+  },
+  keys = {
+    disable = { "<C-S-l>" },
+    add = {
+      { "<leader>g", require("picker.gpu"):pick(), "gpu picker" },
+    },
+  },
+  key_tables = {
+    window_mode = { enabled = false },
+  },
+}
 ```
 
 See the [Customization](Customization) page for more examples.
