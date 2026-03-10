@@ -1,23 +1,20 @@
-<div align='center'>
+**[Home](Home)**
 
-# ⚙️ Utils
+---
 
-</div>
+**User Guide**
 
-<details>
-<summary><strong>Class<strong></summary>
+- [Keybindings](Keybindings)
+- [Customization](Customization)
+- [Recipes](Recipes)
 
-- [`Icon`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Icon)
-- [`Config`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Config)
-- [`Layout`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Layout)
-- [`Logger`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Logger)
-- [`Picker`](https://github.com/sravioli/wezterm/wiki/Utils.Class.Picker)
+**Reference**
 
-</details>
+- [Architecture](Architecture)
+- [Platform Setup](Platform-Setup)
+- [Troubleshooting](Troubleshooting)
 
-<details>
-<summary><strong>Functions<strong></summary>
+**Community**
 
-- [`Misc`](https://github.com/sravioli/wezterm/wiki/Utils.Fn)
-
-</details>
+- [Contributing](Contributing)
+- [Changelog](https://github.com/sravioli/wezterm/blob/main/CHANGELOG.md)
