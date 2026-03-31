@@ -67,13 +67,13 @@ git clone https://github.com/sravioli/wezterm.git "%USERPROFILE%/.config/wezterm
 
 1. **Check if status bar is enabled:**
 
-   Look at `opts/statusbar.lua` — the `enabled` field should be `true`. If
+   Look at `opts/statusbar.lua` - the `enabled` field should be `true`. If
    you're using overrides, check `overrides/opts/init.lua` (it must mirror the
    `opts/` structure) for any `statusbar.enabled = false` setting.
 
 2. **Check if the `update-status` event is enabled:**
 
-   Look at `opts/events.lua` — `update_status` should have `enabled = true`.
+   Look at `opts/events.lua` - `update_status` should have `enabled = true`.
 
 ### Status bar elements are cut off or missing
 
@@ -124,8 +124,8 @@ but the key hints don't appear or are partially cut off.
 The hint system paginates prompts to fit the available width. If your terminal
 is very narrow, hints may not fit even on the first page. Try:
 
-1. **Widen your terminal** — prompts need space to render.
-2. **Navigate hint pages** — use `<C-S-A-Left>` / `<C-S-A-Right>` (hidden
+1. **Widen your terminal** - prompts need space to render.
+2. **Navigate hint pages** - use `<C-S-A-Left>` / `<C-S-A-Right>` (hidden
    bindings) to page through available hints.
 
 ### Mode indicator shows but wrong color
@@ -156,7 +156,7 @@ the picker.
 
 1. **File must return the correct structure.** Ensure your file exports both
    `get()` and `activate()` functions. See
-   [Customization — Adding a font family](Customization#adding-a-font-family).
+   [Customization - Adding a font family](Customization#adding-a-font-family).
 
 2. **File must have `.lua` extension.** The picker scans for `*.lua` files only.
 
@@ -164,7 +164,7 @@ the picker.
    installed in your operating system's font directory.
 
 4. **Restart WezTerm** or press `<C-S-r>` to reload the config. Picker choices
-   are cached after first use — you can also clear the cache from the command
+   are cached after first use - you can also clear the cache from the command
    palette (`<C-S-p>` → "Invalidate cache").
 
 ### Font rendering looks wrong after switching
@@ -175,7 +175,7 @@ styles don't work correctly.
 The default `config/font.lua` includes specific `font_rules` for Monaspace
 variants (italic, bold, bold-italic). When you switch to a different font via the
 picker, those rules may conflict. Most font picker assets clear the `font_rules`
-table — check your font's `activate()` function. The `reset.lua` asset restores
+table - check your font's `activate()` function. The `reset.lua` asset restores
 the full default font configuration.
 
 ---
@@ -237,4 +237,4 @@ the full default font configuration.
 3. **Distribution name must match exactly.** Run `wsl --list` to see the exact
    name of your installed distributions.
 
-See [Platform Setup — Windows](Platform-Setup#windows) for more details.
+See [Platform Setup - Windows](Platform-Setup#windows) for more details.

@@ -11,8 +11,8 @@ interactive pickers, and a powerful extensibility system.
 
 | Feature                   | Description                                                             |
 | ------------------------- | ----------------------------------------------------------------------- |
-| **Responsive status bar** | Battery, clock, hostname, cwd — gracefully adapts to terminal width     |
-| **6 modal modes**         | Copy, Search, Font, Window, Pick, Help — each with guided prompts       |
+| **Responsive status bar** | Battery, clock, hostname, cwd - gracefully adapts to terminal width     |
+| **6 modal modes**         | Copy, Search, Font, Window, Pick, Help - each with guided prompts       |
 | **4 built-in pickers**    | Colorscheme (29 themes), Font (18 families), Font size, Font leading    |
 | **Vim-style keybindings** | 50+ mappings with `<C-Space>` leader key, Vim syntax auto-translated    |
 | **Override system**       | Customize without editing core files via `overrides/` directory         |
@@ -30,12 +30,12 @@ available keybindings at a glance.
 
 | Keys          | Mode                                    |
 | ------------- | --------------------------------------- |
-| `<C-Space> h` | Help — shows all keybindings            |
-| `<C-Space> w` | Window — pane management                |
-| `<C-Space> p` | Pick — colorscheme, font, size, leading |
-| `<C-Space> f` | Font — adjust font size                 |
-| `<C-Space> c` | Copy — Vim-style text selection         |
-| `<C-Space> s` | Search — pattern matching               |
+| `<C-Space> h` | Help - shows all keybindings            |
+| `<C-Space> w` | Window - pane management                |
+| `<C-Space> p` | Pick - colorscheme, font, size, leading |
+| `<C-Space> f` | Font - adjust font size                 |
+| `<C-Space> c` | Copy - Vim-style text selection         |
+| `<C-Space> s` | Search - pattern matching               |
 
 ## Navigate the wiki
 
@@ -45,19 +45,19 @@ available keybindings at a glance.
 
 ### Using the config
 
-- **[Keybindings](Keybindings)** — All keymaps, modal tables, defaults
-- **[Customization](Customization)** — Override config, add pickers, themes
-- **[Recipes](Recipes)** — Practical examples and tips
+- **[Keybindings](Keybindings)** - All keymaps, modal tables, defaults
+- **[Customization](Customization)** - Override config, add pickers, themes
+- **[Recipes](Recipes)** - Practical examples and tips
 
 </td>
 <td width="50%">
 
 ### Reference & help
 
-- **[Architecture](Architecture)** — Project structure, load order, patterns
-- **[Platform Setup](Platform-Setup)** — Windows, Linux, macOS specifics
-- **[Troubleshooting](Troubleshooting)** — FAQ and common issues
-- **[Contributing](Contributing)** — How to contribute
+- **[Architecture](Architecture)** - Project structure, load order, patterns
+- **[Platform Setup](Platform-Setup)** - Windows, Linux, macOS specifics
+- **[Troubleshooting](Troubleshooting)** - FAQ and common issues
+- **[Contributing](Contributing)** - How to contribute
 
 </td>
 </tr>

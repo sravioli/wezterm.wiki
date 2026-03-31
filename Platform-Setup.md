@@ -117,7 +117,7 @@ platform and uses `\\` on Windows.
 
 ### Default program
 
-On Linux, no `default_prog` is set — WezTerm uses your system default shell
+On Linux, no `default_prog` is set - WezTerm uses your system default shell
 (typically `bash` or `zsh`).
 
 ### SSH domains
@@ -182,12 +182,12 @@ fc-cache -fv
 
 ### Default program
 
-On macOS, no `default_prog` is set — WezTerm uses your system default shell
+On macOS, no `default_prog` is set - WezTerm uses your system default shell
 (typically `zsh`).
 
 ### SSH domains
 
-Same as Linux — the `ssh_domains` table is empty by default. Add targets via
+Same as Linux - the `ssh_domains` table is empty by default. Add targets via
 [overrides](Customization#using-the-override-system).
 
 ### GPU configuration (macOS)
@@ -239,6 +239,6 @@ module's `platform()` function, which parses `wezterm.target_triple`:
 | `apple`         | macOS    | `/`            |
 | `linux`         | Linux    | `/`            |
 
-This value is memoized — it's resolved once and cached for the lifetime of the
+This value is memoized - it's resolved once and cached for the lifetime of the
 WezTerm process. Platform-specific code paths use `fs.is_win` (cached boolean)
 for fast checks without function call overhead.

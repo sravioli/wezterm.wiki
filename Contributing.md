@@ -25,18 +25,18 @@ For the full contributing guide, please see
 
 Add a `.lua` file to `picker/assets/colorschemes/`. The file must export
 `get()` and `activate()` functions. See
-[Customization — Adding a colorscheme](Customization#adding-a-colorscheme) for
+[Customization - Adding a colorscheme](Customization#adding-a-colorscheme) for
 the full template.
 
 ### Font families
 
 Add a `.lua` file to `picker/assets/fonts/`. See
-[Customization — Adding a font family](Customization#adding-a-font-family).
+[Customization - Adding a font family](Customization#adding-a-font-family).
 
 ### Pickers
 
 Create a new picker in `picker/` with its assets in `picker/assets/<name>/`.
-See [Customization — Creating custom pickers](Customization#creating-custom-pickers).
+See [Customization - Creating custom pickers](Customization#creating-custom-pickers).
 
 ### Bug fixes and features
 

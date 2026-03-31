@@ -16,15 +16,15 @@ Modes are activated via leader key combos. Press `<ESC>` to exit any mode.
 
 | Keys        | Mode   | Behavior                                                      |
 | ----------- | ------ | ------------------------------------------------------------- |
-| `<leader>h` | Help   | One-shot — shows all keybindings as a reference overlay       |
-| `<leader>w` | Window | Sticky — stays active until `<ESC>` for pane management       |
-| `<leader>f` | Font   | Sticky — stays active until `<ESC>` for font size adjustments |
-| `<leader>c` | Copy   | Built-in — Vim-style text selection and navigation            |
-| `<leader>s` | Search | Built-in — pattern matching and navigation                    |
-| `<leader>p` | Pick   | One-shot — quick access to pickers                            |
+| `<leader>h` | Help   | One-shot - shows all keybindings as a reference overlay       |
+| `<leader>w` | Window | Sticky - stays active until `<ESC>` for pane management       |
+| `<leader>f` | Font   | Sticky - stays active until `<ESC>` for font size adjustments |
+| `<leader>c` | Copy   | Built-in - Vim-style text selection and navigation            |
+| `<leader>s` | Search | Built-in - pattern matching and navigation                    |
+| `<leader>p` | Pick   | One-shot - quick access to pickers                            |
 
 Each mode shows **guided prompts** in the tab bar, styled with a distinct color.
-Prompts adapt responsively to the terminal width — if space is tight, they
+Prompts adapt responsively to the terminal width - if space is tight, they
 truncate or paginate automatically. Hidden keys `<C-S-A-Left>` / `<C-S-A-Right>`
 navigate between hint pages.
 
@@ -99,7 +99,7 @@ Pattern matching and search navigation.
 
 ### Font mode
 
-Interactive font size adjustment. This mode is **sticky** — it stays active
+Interactive font size adjustment. This mode is **sticky** - it stays active
 until you press `<ESC>`.
 
 <details>
@@ -117,7 +117,7 @@ until you press `<ESC>`.
 ### Window mode
 
 Pane management: splitting, navigation, resizing, and more. This mode is
-**sticky** — it stays active until you press `<ESC>`.
+**sticky** - it stays active until you press `<ESC>`.
 
 <details>
 <summary>Show all window-mode keybindings</summary>
@@ -144,7 +144,7 @@ Pane management: splitting, navigation, resizing, and more. This mode is
 
 ### Pick mode
 
-Quick access to interactive pickers. This mode is **one-shot** — it exits after
+Quick access to interactive pickers. This mode is **one-shot** - it exits after
 a single selection.
 
 <details>
@@ -162,7 +162,7 @@ a single selection.
 
 ### Help mode
 
-Reference overlay showing default keybindings. This mode is **one-shot** — press
+Reference overlay showing default keybindings. This mode is **one-shot** - press
 any shown key to execute it, or `<ESC>` to dismiss.
 
 ---
@@ -200,7 +200,7 @@ These keybindings are always available (outside of any modal key table).
 | `<C-M-k>`              | Activate pane above                      |
 | `<C-M-l>`              | Activate pane to the right               |
 | `<S-M-t>`              | Show launcher                            |
-| `<S-F1>` ... `<S-F24>` | Activate tab 1–24                        |
+| `<S-F1>` ... `<S-F24>` | Activate tab 1-24                        |
 
 ## Adding custom keybindings
 

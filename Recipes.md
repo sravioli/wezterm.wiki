@@ -134,7 +134,7 @@ right-click the new tab button.
 ## Adding a GPU picker keybinding
 
 The GPU picker is already defined in `picker/gpu.lua` but isn't bound to a key
-by default. To add it to pick mode, you'd modify `mappings/modes.lua` — but it's
+by default. To add it to pick mode, you'd modify `mappings/modes.lua` - but it's
 easier to launch it from the command palette (`<C-S-p>`).
 
 For a direct keybinding via overrides:

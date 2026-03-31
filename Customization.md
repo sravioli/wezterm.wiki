@@ -22,7 +22,7 @@ Create `overrides/opts/init.lua`. The returned table must **mirror the structure
 of `opts/`** and is deep-merged with `"force"` behavior (your values always
 win).
 
-**Option A — single `init.lua` with everything:**
+**Option A - single `init.lua` with everything:**
 
 ```lua
 -- overrides/opts/init.lua
@@ -49,7 +49,7 @@ return {
 }
 ```
 
-**Option B — multiple files mirroring `opts/` structure:**
+**Option B - multiple files mirroring `opts/` structure:**
 
 ```
 overrides/opts/
@@ -93,7 +93,7 @@ Create `overrides/config/init.lua`. It must return a flat table of WezTerm
 config keys. This table is merged onto the final config at
 `Configuration:init()` time.
 
-**Example — change window padding and font size:**
+**Example - change window padding and font size:**
 
 ```lua
 -- overrides/config/init.lua
@@ -115,7 +115,7 @@ return {
 
 Create `overrides/events/init.lua`. It is loaded via `pcall` at the end of
 `events/init.lua` (after all default events are registered). Its structure should
-mirror the event registration pattern — requiring additional event modules:
+mirror the event registration pattern - requiring additional event modules:
 
 ```lua
 -- overrides/events/init.lua
@@ -165,7 +165,7 @@ local act = require("wezterm").action
 { "<C-S-d>", act.ShowDebugOverlay, "debug overlay" },
 ```
 
-The `description` field is used by the hint system — entries with a non-empty
+The `description` field is used by the hint system - entries with a non-empty
 description appear in modal prompts. Set it to `""` to hide a binding from
 hints.
 
@@ -297,12 +297,12 @@ The `Picker.new()` constructor accepts:
 | Option           | Default              | Description                         |
 | ---------------- | -------------------- | ----------------------------------- |
 | `title`          | `"Pick a value"`     | Selector window title               |
-| `name`           | —                    | Assets subdirectory name (required) |
+| `name`           | -                    | Assets subdirectory name (required) |
 | `sort_by`        | `"id"`               | Sort choices by `"id"` or `"label"` |
 | `fuzzy`          | `true`               | Enable fuzzy matching               |
 | `alphabet`       | `"1234567890abc..."` | Quick-select keys                   |
-| `comp`           | —                    | Custom comparator function          |
-| `format_choices` | —                    | Custom choice formatter             |
+| `comp`           | -                    | Custom comparator function          |
+| `format_choices` | -                    | Custom choice formatter             |
 
 ---
 
@@ -464,7 +464,7 @@ return {
 
 - Items in the `left` or `right` arrays are rendered in order.
 - Items wrapped in a nested table (e.g., `{ "cwd", "hostname" }`) form a
-  **group** — the renderer distributes available width among group members using
+  **group** - the renderer distributes available width among group members using
   greedy best-fit.
 - Available modules: `leader`, `workspace`, `mode`, `keys`, `cwd`, `hostname`,
   `clock`, `battery`.

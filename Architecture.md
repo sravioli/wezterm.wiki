@@ -129,7 +129,7 @@ entry point and merge strategy:
 | ----------------------------- | ------------------------------ | --------------------------------- | ---------------------------------------------------- |
 | `overrides/config/init.lua`   | `require "overrides.config"`   | `Configuration:init()`            | `tbl.merge("force", final_config, overrides)`        |
 | `overrides/opts/init.lua`     | `require "overrides.opts"`     | `opts/init.lua`                   | `tbl.merge("force", opts, overrides)`                |
-| `overrides/events/init.lua`   | `require "overrides.events"`   | `events/init.lua`                 | `pcall` — silently skipped if absent                 |
+| `overrides/events/init.lua`   | `require "overrides.events"`   | `events/init.lua`                 | `pcall` - silently skipped if absent                 |
 | `overrides/mappings/init.lua` | `require "overrides.mappings"` | `wezterm.lua` (after config init) | `utils.keymapper.apply_overrides(config, overrides)` |
 
 ### overrides/config
@@ -152,7 +152,7 @@ return {
 ### overrides/opts
 
 The entry point is `overrides/opts/init.lua`. It must return a table that
-**mirrors the structure of `opts/`** — the returned table is deep-merged with
+**mirrors the structure of `opts/`** - the returned table is deep-merged with
 `"force"` behavior onto the main `opts` table, so your values always win.
 
 You can write everything in a single `init.lua`:
@@ -196,7 +196,7 @@ overrides/opts/
 
 The entry point is `overrides/events/init.lua`. It is loaded via `pcall` at the
 end of `events/init.lua` (after all default events are registered). Its structure
-should mirror the event registration pattern — requiring additional event
+should mirror the event registration pattern - requiring additional event
 modules or overriding behavior:
 
 ```lua
@@ -251,12 +251,12 @@ enabled via `wezterm.config_builder()` to catch typos.
 
 Several subsystems use Lua metatables to defer work:
 
-- **`utils/fn/init.lua`** — The `color` sub-module is loaded on first access via
+- **`utils/fn/init.lua`** - The `color` sub-module is loaded on first access via
   an `__index` metamethod. String, filesystem, table, and maths utilities are
   provided by the **[warp.wz](https://github.com/sravioli/warp.wz)** plugin (`plugs/warp.lua`).
-- **Colorschemes** — `fn.color.get_schemes()` returns a lazy metatable. Each
+- **Colorschemes** - `fn.color.get_schemes()` returns a lazy metatable. Each
   scheme's `.lua` file is only `require`d the first time it is accessed.
-- **Picker choices** — `Picker:_initialize()` is called lazily on the first
+- **Picker choices** - `Picker:_initialize()` is called lazily on the first
   `:pick()` invocation, not at module load time.
 
 ### Memoization
@@ -365,10 +365,10 @@ Each module is a self-contained rendering unit:
 
 | Module      | Description                                      | Palette position |
 | ----------- | ------------------------------------------------ | ---------------- |
-| `leader`    | Lightning bolt icon when leader key is pressed   | —                |
-| `workspace` | Workspace icon + name                            | —                |
-| `mode`      | Active key table icon + label with dynamic color | —                |
-| `keys`      | Paginated hint bar from active key table         | —                |
+| `leader`    | Lightning bolt icon when leader key is pressed   | -                |
+| `workspace` | Workspace icon + name                            | -                |
+| `mode`      | Active key table icon + label with dynamic color | -                |
+| `keys`      | Paginated hint bar from active key table         | -                |
 | `cwd`       | Git root or current directory with folder icon   | 1 (darkest)      |
 | `hostname`  | Hostname with monitor icon                       | 2                |
 | `clock`     | Time with day/night icon variants                | 3                |
