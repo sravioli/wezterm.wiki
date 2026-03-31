@@ -38,6 +38,7 @@ Common issues and their solutions. If your problem isn't listed here, please
    terminal may look wrong. Install:
    - [Fira Code NerdFont](https://www.nerdfonts.com)
    - [Monaspace Radon](https://github.com/githubnext/monaspace/releases/latest)
+   - [Monaspace Argon](https://github.com/githubnext/monaspace/releases/latest)
    - [Monaspace Krypton](https://github.com/githubnext/monaspace/releases/latest)
 
 ### Git clone fails on Windows
@@ -135,14 +136,14 @@ Mode colors are derived from the active colorscheme's `ansi` and `brights`
 arrays. If you're using a custom colorscheme with unusual color values, the mode
 indicators may not look as expected. Each mode uses a specific index:
 
-| Mode | Color source |
-|------|-------------|
-| Help | `ansi[5]` |
-| Window | `ansi[6]` |
-| Font | `ansi[7]` |
-| Copy | `brights[3]` |
+| Mode   | Color source |
+| ------ | ------------ |
+| Help   | `ansi[5]`    |
+| Window | `ansi[6]`    |
+| Font   | `ansi[7]`    |
+| Copy   | `brights[3]` |
 | Search | `brights[4]` |
-| Pick | `ansi[2]` |
+| Pick   | `ansi[2]`    |
 
 ---
 

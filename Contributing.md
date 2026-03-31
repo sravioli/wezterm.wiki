@@ -13,7 +13,7 @@ For the full contributing guide, please see
 ## Getting started
 
 1. **Fork** the repository.
-2. **Create a branch** from `main`: `git checkout -b feat/my-feature`
+2. **Create a branch** from `main`: `git switch -c feat/my-feature`
 3. Make your changes.
 4. **Commit** using [Conventional Commits](https://www.conventionalcommits.org)
    (enforced via [cocogitto](https://github.com/cocogitto/cocogitto)).
@@ -74,19 +74,19 @@ This project uses **Conventional Commits**:
 
 **Types used in this project:**
 
-| Type | Description | Appears in changelog |
-|------|-------------|---------------------|
-| `feat` | New feature | Yes |
-| `fix` | Bug fix | Yes |
-| `refactor` | Code restructuring | Yes |
-| `perf` | Performance improvement | Yes |
-| `style` | Formatting, no logic change | Yes |
-| `docs` | Documentation only | Yes |
-| `test` | Adding or updating tests | Yes |
-| `ci` | CI/CD changes | Yes |
-| `chore` | Maintenance tasks | No |
-| `hotfix` | Urgent fix | Yes |
-| `release` | Release preparation | No |
+| Type       | Description                 | Appears in changelog |
+| ---------- | --------------------------- | -------------------- |
+| `feat`     | New feature                 | Yes                  |
+| `fix`      | Bug fix                     | Yes                  |
+| `refactor` | Code restructuring          | Yes                  |
+| `perf`     | Performance improvement     | Yes                  |
+| `style`    | Formatting, no logic change | Yes                  |
+| `docs`     | Documentation only          | Yes                  |
+| `test`     | Adding or updating tests    | Yes                  |
+| `ci`       | CI/CD changes               | Yes                  |
+| `chore`    | Maintenance tasks           | No                   |
+| `hotfix`   | Urgent fix                  | Yes                  |
+| `release`  | Release preparation         | No                   |
 
 You can install [cocogitto](https://github.com/cocogitto/cocogitto) to validate
 your commits before pushing:

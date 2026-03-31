@@ -9,16 +9,16 @@ interactive pickers, and a powerful extensibility system.
 
 ## Features at a glance
 
-| Feature | Description |
-|---------|-------------|
-| **Responsive status bar** | Battery, clock, hostname, cwd — gracefully adapts to terminal width |
-| **6 modal modes** | Copy, Search, Font, Window, Pick, Help — each with guided prompts |
-| **4 built-in pickers** | Colorscheme (30+ themes), Font (19 families), Font size, Font leading |
-| **Vim-style keybindings** | 50+ mappings with `<C-Space>` leader key, Vim syntax auto-translated |
-| **Override system** | Customize without editing core files via `overrides/` directory |
-| **Cross-platform** | Windows (PowerShell, WSL), Linux, macOS with platform-aware defaults |
-| **Smart tab bar** | Process/directory detection, Neovim integration, shell-aware formatting |
-| **GPU auto-selection** | Automatic best-adapter picking with battery-aware power preference |
+| Feature                   | Description                                                             |
+| ------------------------- | ----------------------------------------------------------------------- |
+| **Responsive status bar** | Battery, clock, hostname, cwd — gracefully adapts to terminal width     |
+| **6 modal modes**         | Copy, Search, Font, Window, Pick, Help — each with guided prompts       |
+| **4 built-in pickers**    | Colorscheme (29 themes), Font (18 families), Font size, Font leading    |
+| **Vim-style keybindings** | 50+ mappings with `<C-Space>` leader key, Vim syntax auto-translated    |
+| **Override system**       | Customize without editing core files via `overrides/` directory         |
+| **Cross-platform**        | Windows (PowerShell, WSL), Linux, macOS with platform-aware defaults    |
+| **Smart tab bar**         | Process/directory detection, Neovim integration, shell-aware formatting |
+| **GPU auto-selection**    | Automatic best-adapter picking with battery-aware power preference      |
 
 ## Quick start
 
@@ -28,14 +28,14 @@ available keybindings at a glance.
 
 **Essential leader combos:**
 
-| Keys | Mode |
-|------|------|
-| `<C-Space> h` | Help — shows all keybindings |
-| `<C-Space> w` | Window — pane management |
+| Keys          | Mode                                    |
+| ------------- | --------------------------------------- |
+| `<C-Space> h` | Help — shows all keybindings            |
+| `<C-Space> w` | Window — pane management                |
 | `<C-Space> p` | Pick — colorscheme, font, size, leading |
-| `<C-Space> f` | Font — adjust font size |
-| `<C-Space> c` | Copy — Vim-style text selection |
-| `<C-Space> s` | Search — pattern matching |
+| `<C-Space> f` | Font — adjust font size                 |
+| `<C-Space> c` | Copy — Vim-style text selection         |
+| `<C-Space> s` | Search — pattern matching               |
 
 ## Navigate the wiki
 

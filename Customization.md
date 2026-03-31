@@ -9,12 +9,12 @@ pickers**, and **custom colorschemes**.
 The `overrides/` directory is git-ignored and supports four override targets.
 Each target has an `init.lua` entry point that is loaded via `require`:
 
-| Override | Entry point | What it overrides | Merge strategy |
-|----------|-------------|-------------------|----------------|
-| `overrides/config/init.lua` | `require "overrides.config"` | Final WezTerm config values (non-keymap) | `tbl.merge("force", final_config, overrides)` |
-| `overrides/opts/init.lua` | `require "overrides.opts"` | Option tables (`opts/`) | Deep merge with `"force"` (your values win) |
-| `overrides/events/init.lua` | `require "overrides.events"` | Event handler behavior | Loaded via `pcall` |
-| `overrides/mappings/init.lua` | `require "overrides.mappings"` | `keys` + `key_tables` transformations | Applied by `utils.keymapper.apply_overrides()` |
+| Override                      | Entry point                    | What it overrides                        | Merge strategy                                 |
+| ----------------------------- | ------------------------------ | ---------------------------------------- | ---------------------------------------------- |
+| `overrides/config/init.lua`   | `require "overrides.config"`   | Final WezTerm config values (non-keymap) | `tbl.merge("force", final_config, overrides)`  |
+| `overrides/opts/init.lua`     | `require "overrides.opts"`     | Option tables (`opts/`)                  | Deep merge with `"force"` (your values win)    |
+| `overrides/events/init.lua`   | `require "overrides.events"`   | Event handler behavior                   | Loaded via `pcall`                             |
+| `overrides/mappings/init.lua` | `require "overrides.mappings"` | `keys` + `key_tables` transformations    | Applied by `utils.keymapper.apply_overrides()` |
 
 ### Overriding options
 
@@ -294,15 +294,15 @@ Add the picker to a key table or the default bindings. In pick mode
 
 The `Picker.new()` constructor accepts:
 
-| Option | Default | Description |
-|--------|---------|-------------|
-| `title` | `"Pick a value"` | Selector window title |
-| `name` | — | Assets subdirectory name (required) |
-| `sort_by` | `"id"` | Sort choices by `"id"` or `"label"` |
-| `fuzzy` | `true` | Enable fuzzy matching |
-| `alphabet` | `"1234567890abc..."` | Quick-select keys |
-| `comp` | — | Custom comparator function |
-| `format_choices` | — | Custom choice formatter |
+| Option           | Default              | Description                         |
+| ---------------- | -------------------- | ----------------------------------- |
+| `title`          | `"Pick a value"`     | Selector window title               |
+| `name`           | —                    | Assets subdirectory name (required) |
+| `sort_by`        | `"id"`               | Sort choices by `"id"` or `"label"` |
+| `fuzzy`          | `true`               | Enable fuzzy matching               |
+| `alphabet`       | `"1234567890abc..."` | Quick-select keys                   |
+| `comp`           | —                    | Custom comparator function          |
+| `format_choices` | —                    | Custom choice formatter             |
 
 ---
 
@@ -461,6 +461,7 @@ return {
 ```
 
 **Layout rules:**
+
 - Items in the `left` or `right` arrays are rendered in order.
 - Items wrapped in a nested table (e.g., `{ "cwd", "hostname" }`) form a
   **group** — the renderer distributes available width among group members using

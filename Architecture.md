@@ -36,6 +36,11 @@ opts/                        -- Configuration options and feature flags
     layout.lua               -- Attribute aliases, color names, text processing opts
     logger.lua               -- Logger threshold, sink defaults
     picker.lua               -- Picker defaults (sort, fuzzy, alphabet, format)
+plugs/                       -- Centralized plugin requires
+  warp.lua                   -- String, filesystem, path, table, maths
+  memo.lua                   -- Memoization and state persistence
+  kanagawa.lua               -- Colorscheme provider
+  log.lua                    -- Logging framework
 utils/                       -- Shared utilities and helpers
   config.lua                 -- Configuration class (fluent builder pattern)
   keymapper.lua              -- Vim-to-WezTerm key syntax translator + hint system
@@ -46,22 +51,12 @@ utils/                       -- Shared utilities and helpers
   layout.lua                 -- Layout class (FormatItem builder with styling)
   conditions.lua             -- Condition combinators (always, any, all, not_, predicate)
   assert/core.lua            -- Custom assertion helpers
-  external/inspect.lua       -- Third-party table inspector
   fn/                        -- Functional utilities (lazy-loaded)
-    init.lua                 -- Proxy: loads sub-modules on first access
-    cache.lua                -- Memoization via wezterm.GLOBAL.__cache
+    init.lua                 -- Proxy: loads sub-modules on first access via __index
     color.lua                -- Colorscheme loader, dark/light detection, tab button styling
-    fs.lua                   -- Platform detection, home dir, path manipulation, git root
-    str.lua                  -- String width, truncation, padding, splitting
-    tbl.lua                  -- Table merge (deep, with force/keep/error), cartesian, reverse
-    maths.lua                -- round, mround, toint
-  logger/                    -- Structured logging framework
-    init.lua                 -- Logger class with level filtering
-    levels.lua               -- DEBUG=0, INFO=1, WARN=2, ERROR=3
-    sinks/                   -- Output sinks (memory buffer, wezterm.log_*)
 picker/                      -- Interactive picker definitions
-  colorscheme.lua            -- 30+ themes with inline palette preview
-  font.lua                   -- 19 NerdFont families
+  colorscheme.lua            -- 29 themes with inline palette preview
+  font.lua                   -- 18 font families
   font-size.lua              -- Preset font sizes
   font-leading.lua           -- Line spacing presets
   gpu.lua                    -- GPU adapter picker
@@ -78,6 +73,19 @@ overrides/                   -- User customization (git-ignored)
   opts/                      -- Option overrides (deep-merged with "force")
 ```
 
+## External plugins
+
+The `plugs/` directory wraps `wezterm.plugin.require()` calls for each external
+plugin. Consumer files import via `require "plugs.<name>"` instead of calling
+the plugin API directly.
+
+| Plugin                                                 | Description                                          |
+| ------------------------------------------------------ | ---------------------------------------------------- |
+| [warp.wz](https://github.com/sravioli/warp.wz)         | String, filesystem, path, table, and maths utilities |
+| [memo.wz](https://github.com/sravioli/memo.wz)         | Memoization and state persistence                    |
+| [kanagawa.wz](https://github.com/sravioli/kanagawa.wz) | Colorscheme provider                                 |
+| [log.wz](https://github.com/sravioli/log.wz)           | Structured logging framework                         |
+
 ## Configuration load order
 
 The entry point is `wezterm.lua`. The load order is:
@@ -85,33 +93,30 @@ The entry point is `wezterm.lua`. The load order is:
 ```
 wezterm.lua
     |
-    |--> require "events"              -- Side-effect: registers event handlers
-    |       |--> events/init.lua
-    |       |     |--> Checks opts.events flags
-    |       |     |--> Conditionally loads each event module
-    |       |     '--> Loads overrides/events (if present)
-    |       '--> format-tab-title always loaded
+    |--> require "events"                        -- registers event handlers
+    |       '--> events/init.lua
+    |             |--> Checks opts.events flags
+    |             |--> Conditionally loads each event module
+    |             |--> pcall(require, "overrides.events")
+    |             '--> require "events.format-tab-title"  (always)
     |
-    '--> require("config"):add(...):add(...):init()
+    '--> require("config")
+          :add(Picker.restore())                 -- persisted picker state
+          :add(require "mappings.default")       -- default keybindings
+          :add(require "mappings.modes")         -- modal key tables
+          :init()
             |
-            |--> config/init.lua
-            |     |--> :add("config.appearance")
-            |     |--> :add("config.font")
-            |     |--> :add("config.tab-bar")
-            |     |--> :add("config.general")
-            |     '--> :add("config.gpu")
+            |--> config/init.lua chains:
+            |     appearance → font → tab-bar → general → gpu
             |
-            |--> :add(require "mappings.default")    -- Default keybindings
-            |--> :add(require "mappings.modes")      -- Modal key tables
-            |
-            '--> :init()
-                  |--> Shallow-merges all queued modules
-                  |--> Applies overrides/config (if present)
-                '--> Wraps result in wezterm.config_builder()
+            |--> Shallow-merges all queued modules
+            |--> pcall(require, "overrides.config")
+            '--> Wraps in wezterm.config_builder()
 
       wezterm.lua (post-init)
         |
-        '--> Applies overrides/mappings via utils.keymapper.apply_overrides()
+        '--> pcall(require, "overrides.mappings")
+              '--> keymapper.apply_overrides(config, overrides)
 ```
 
 ## Override system
@@ -120,11 +125,11 @@ The `overrides/` directory is **git-ignored** and lets you customize behavior
 without editing core files. There are four override targets, each with its own
 entry point and merge strategy:
 
-| Override | Entry point | Merge point | Strategy |
-|----------|-------------|-------------|----------|
-| `overrides/config/init.lua` | `require "overrides.config"` | `Configuration:init()` | `tbl.merge("force", final_config, overrides)` |
-| `overrides/opts/init.lua` | `require "overrides.opts"` | `opts/init.lua` | `tbl.merge("force", opts, overrides)` |
-| `overrides/events/init.lua` | `require "overrides.events"` | `events/init.lua` | `pcall` — silently skipped if absent |
+| Override                      | Entry point                    | Merge point                       | Strategy                                             |
+| ----------------------------- | ------------------------------ | --------------------------------- | ---------------------------------------------------- |
+| `overrides/config/init.lua`   | `require "overrides.config"`   | `Configuration:init()`            | `tbl.merge("force", final_config, overrides)`        |
+| `overrides/opts/init.lua`     | `require "overrides.opts"`     | `opts/init.lua`                   | `tbl.merge("force", opts, overrides)`                |
+| `overrides/events/init.lua`   | `require "overrides.events"`   | `events/init.lua`                 | `pcall` — silently skipped if absent                 |
 | `overrides/mappings/init.lua` | `require "overrides.mappings"` | `wezterm.lua` (after config init) | `utils.keymapper.apply_overrides(config, overrides)` |
 
 ### overrides/config
@@ -246,8 +251,9 @@ enabled via `wezterm.config_builder()` to catch typos.
 
 Several subsystems use Lua metatables to defer work:
 
-- **`utils/fn/init.lua`** — Sub-modules (`fs`, `str`, `tbl`, `maths`, `color`,
-  `cache`) are loaded on first access via an `__index` metamethod.
+- **`utils/fn/init.lua`** — The `color` sub-module is loaded on first access via
+  an `__index` metamethod. String, filesystem, table, and maths utilities are
+  provided by the **[warp.wz](https://github.com/sravioli/warp.wz)** plugin (`plugs/warp.lua`).
 - **Colorschemes** — `fn.color.get_schemes()` returns a lazy metatable. Each
   scheme's `.lua` file is only `require`d the first time it is accessed.
 - **Picker choices** — `Picker:_initialize()` is called lazily on the first
@@ -255,14 +261,12 @@ Several subsystems use Lua metatables to defer work:
 
 ### Memoization
 
-The `fn.cache` module provides memoization backed by `wezterm.GLOBAL.__cache`:
+The **[memo.wz](https://github.com/sravioli/memo.wz)** plugin (`plugs/memo.lua`) provides memoization and state
+persistence. Internal caching also uses `wezterm.GLOBAL` for fast in-process
+lookups (e.g., the palette cache in `opts/statusbar.lua`).
 
-- `memoize(key, value_or_fn)` — Store or compute-and-store a value once.
-- `compute_cached(name, fn, ...)` — Argument-sensitive caching with auto-keying.
-
-Used extensively in platform detection (`fs.platform()`), home directory
-resolution (`fs.home()`), path operations (`fs.basename()`), and the hint
-pagination system.
+Used extensively in platform detection, home directory resolution, path
+operations, and the hint pagination system.
 
 ### Budget-aware rendering
 
@@ -318,22 +322,23 @@ C.any(C.has_workspace, C.leader_active)
 ```
 
 Available combinators: `always`, `never`, `all(...)`, `any(...)`, `not_(...)`,
-`mode_active`, `mode_inactive`, `has_workspace`, `leader_active`,
-`leader_inactive`, `predicate(fn)`.
+`mode_active`, `mode_inactive`, `has_workspace`, `is_default_workspace`,
+`leader_active`, `leader_inactive`, `predicate(fn)`.
 
 ### Structured logging
 
-The logger (`utils/logger/`) supports four levels (`DEBUG`, `INFO`, `WARN`,
-`ERROR`) with configurable thresholds and multiple output sinks:
+The **[log.wz](https://github.com/sravioli/log.wz)** plugin (`plugs/log.lua`) provides structured logging with four
+levels (`DEBUG`, `INFO`, `WARN`, `ERROR`) and configurable thresholds. The
+plugin is initialized with defaults from `opts/utils/logger.lua`.
 
-- **Memory sink** — In-memory ring buffer for inspection
-- **WezTerm sink** — Outputs via `wezterm.log_info()` / `wezterm.log_warn()` /
-  `wezterm.log_error()`
+Individual logger instances are created per module:
 
-Logging is globally controlled via `wezterm.GLOBAL.enable_logging` and
-`wezterm.GLOBAL.log_level`. Instance-level `enabled` flags and thresholds
-provide fine-grained control. Configure defaults in `opts/utils/config.lua` and
-`opts/utils/logger.lua`.
+```lua
+local log = require("plugs.log").new("Config", Opts.log.enabled)
+```
+
+Configure defaults in `opts/utils/config.lua` (module-level `log.enabled`) and
+`opts/utils/logger.lua` (global threshold and sink settings).
 
 ## GPU configuration
 
@@ -358,16 +363,16 @@ Right:  [ keys | cwd | hostname | clock | battery ]
 
 Each module is a self-contained rendering unit:
 
-| Module | Description | Palette position |
-|--------|-------------|-----------------|
-| `leader` | Lightning bolt icon when leader key is pressed | — |
-| `workspace` | Workspace icon + name | — |
-| `mode` | Active key table icon + label with dynamic color | — |
-| `keys` | Paginated hint bar from active key table | — |
-| `cwd` | Git root or current directory with folder icon | 1 (darkest) |
-| `hostname` | Hostname with monitor icon | 2 |
-| `clock` | Time with day/night icon variants | 3 |
-| `battery` | Percentage with charge-state icon | 4 (lightest) |
+| Module      | Description                                      | Palette position |
+| ----------- | ------------------------------------------------ | ---------------- |
+| `leader`    | Lightning bolt icon when leader key is pressed   | —                |
+| `workspace` | Workspace icon + name                            | —                |
+| `mode`      | Active key table icon + label with dynamic color | —                |
+| `keys`      | Paginated hint bar from active key table         | —                |
+| `cwd`       | Git root or current directory with folder icon   | 1 (darkest)      |
+| `hostname`  | Hostname with monitor icon                       | 2                |
+| `clock`     | Time with day/night icon variants                | 3                |
+| `battery`   | Percentage with charge-state icon                | 4 (lightest)     |
 
 Right-status modules use a **4-stop color palette** derived from
 `theme.ansi[5]`: darken(0.15) → base → lighten(0.15) → lighten(0.25). Powerline
@@ -375,13 +380,13 @@ arrow separators connect cells using the previous cell's background color.
 
 ## Event handlers
 
-| Event | File | Description |
-|-------|------|-------------|
-| `format-tab-title` | `events/format-tab-title.lua` | Smart title: shell detection, nvim integration, budget-aware truncation |
-| `update-status` | `events/update-status.lua` | Renders left + right status bars via the renderer pipeline |
-| `format-window-title` | `events/format-window-title.lua` | `[Z] [tab/total] title` format with nvim special-casing |
-| `augment-command-palette` | `events/augment-command-palette.lua` | Adds rename-tab, picker commands, cache invalidation |
-| `new-tab-button-click` | `events/new-tab-button-click.lua` | Right-click shows launcher with domains |
+| Event                     | File                                 | Description                                                             |
+| ------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
+| `format-tab-title`        | `events/format-tab-title.lua`        | Smart title: shell detection, nvim integration, budget-aware truncation |
+| `update-status`           | `events/update-status.lua`           | Renders left + right status bars via the renderer pipeline              |
+| `format-window-title`     | `events/format-window-title.lua`     | `[Z] [tab/total] title` format with nvim special-casing                 |
+| `augment-command-palette` | `events/augment-command-palette.lua` | Adds rename-tab, picker commands, cache invalidation                    |
+| `new-tab-button-click`    | `events/new-tab-button-click.lua`    | Right-click shows launcher with domains                                 |
 
 All event handlers (except `format-tab-title`) are conditionally loaded based on
 flags in `opts/events.lua`. See the [Customization](Customization) page to learn

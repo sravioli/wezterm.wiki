@@ -24,18 +24,18 @@ return {
 }
 ```
 
-Available built-in schemes (30+):
+Available built-in schemes (29):
 
-| Family | Variants |
-|--------|----------|
-| Kanagawa | `kanagawa-wave`, `kanagawa-dragon`, `kanagawa-lotus` |
+| Family     | Variants                                                                            |
+| ---------- | ----------------------------------------------------------------------------------- |
+| Kanagawa   | `kanagawa-wave`, `kanagawa-dragon`, `kanagawa-lotus`                                |
 | Catppuccin | `catppuccin-mocha`, `catppuccin-macchiato`, `catppuccin-frappe`, `catppuccin-latte` |
-| Tokyonight | `tokyonight-night`, `tokyonight-storm`, `tokyonight-moon`, `tokyonight-day` |
-| Rose Pine | `rose-pine`, `rose-pine-moon`, `rose-pine-dawn` |
-| Nightfox | `nightfox`, `nordfox`, `dawnfox`, `dayfox`, `duskfox`, `terafox`, `carbonfox` |
-| Bamboo | `bamboo`, `bamboo-multiplex`, `bamboo-light` |
-| Poimandres | `poimandres`, `poimandres-storm` |
-| Others | `dracula`, `eldritch`, `hardhacker` |
+| Tokyonight | `tokyonight-night`, `tokyonight-storm`, `tokyonight-moon`, `tokyonight-day`         |
+| Rose Pine  | `rose-pine`, `rose-pine-moon`, `rose-pine-dawn`                                     |
+| Nightfox   | `nightfox`, `nordfox`, `dawnfox`, `dayfox`, `duskfox`, `terafox`, `carbonfox`       |
+| Bamboo     | `bamboo`, `bamboo-multiplex`, `bamboo-light`                                        |
+| Poimandres | `poimandres`, `poimandres-storm`                                                    |
+| Others     | `dracula`, `eldritch`, `hardhacker`                                                 |
 
 ---
 

@@ -13,7 +13,7 @@ requirements for each.
 On Windows, the default shell is set to **PowerShell 7** (pwsh) with:
 
 ```lua
-default_prog = { "pwsh", "-NoLogo", "-ExecutionPolicy", "RemoteSigned" }
+default_prog = { "pwsh", "-NoLogo", "-ExecutionPolicy", "RemoteSigned", "-NoProfileLoadTime" }
 ```
 
 If PowerShell 7 is not installed, WezTerm will fall back to the system default
@@ -23,12 +23,12 @@ If PowerShell 7 is not installed, WezTerm will fall back to the system default
 
 The config provides a launch menu (`Shift+Alt+T`) with these entries:
 
-| Entry | Command |
-|-------|---------|
-| PowerShell V7 | `pwsh -NoLogo -ExecutionPolicy RemoteSigned` |
-| PowerShell V5 | `powershell` |
-| Command Prompt | `cmd` |
-| Git Bash | `C:/Program Files/Git/bin/bash.exe` |
+| Entry          | Command                                                         |
+| -------------- | --------------------------------------------------------------- |
+| PowerShell V7  | `pwsh -NoLogo -ExecutionPolicy RemoteSigned -NoProfileLoadTime` |
+| PowerShell V5  | `powershell`                                                    |
+| Command Prompt | `cmd.exe`                                                       |
+| Git Bash       | `sh -l`                                                         |
 
 ### WSL domains
 
@@ -36,8 +36,19 @@ Two WSL domains are pre-configured:
 
 ```lua
 wsl_domains = {
-  { name = "WSL:Ubuntu",  distribution = "Ubuntu",  username = "sravioli" },
-  { name = "WSL:Alpine",  distribution = "Alpine",  username = "sravioli" },
+  {
+    name = "WSL:Ubuntu",
+    distribution = "Ubuntu",
+    username = "sravioli",
+    default_cwd = "~",
+    default_prog = { "bash", "-i", "-l" },
+  },
+  {
+    name = "WSL:Alpine",
+    distribution = "Alpine",
+    username = "sravioli",
+    default_cwd = "/home/sravioli",
+  },
 }
 ```
 
@@ -75,10 +86,10 @@ The GPU auto-picker (`picker/assets/gpus/gpus.lua`) enumerates available adapter
 via `wezterm.gui.enumerate_gpus()` and selects the best one. Battery-aware power
 preference is also applied:
 
-| Battery level | Power preference |
-|--------------|------------------|
-| &ge; 35% | `"HighPerformance"` |
-| < 35% | `"LowPower"` |
+| Battery level | Power preference    |
+| ------------- | ------------------- |
+| &ge; 35%      | `"HighPerformance"` |
+| < 35%         | `"LowPower"`        |
 
 If you experience rendering issues, you can override the GPU backend:
 
@@ -97,7 +108,7 @@ command palette) to interactively select a different adapter.
 ### Windows paths
 
 The config uses `$env:USERPROFILE/.config/wezterm` as the installation path on
-Windows. Path separators are handled by `utils/fn/fs.lua` which detects the
+Windows. Path separators are handled by the [warp.wz](https://github.com/sravioli/warp.wz) filesystem module which detects the
 platform and uses `\\` on Windows.
 
 ---
@@ -134,10 +145,10 @@ button (right-click).
 
 WezTerm's WebGpu backend on Linux works with:
 
-| Display server | Recommended backend | Notes |
-|---------------|---------------------|-------|
-| **Wayland** | WebGpu (Vulkan) | Best performance when Vulkan drivers are available |
-| **X11** | WebGpu or OpenGL | OpenGL is a reliable fallback |
+| Display server | Recommended backend | Notes                                              |
+| -------------- | ------------------- | -------------------------------------------------- |
+| **Wayland**    | WebGpu (Vulkan)     | Best performance when Vulkan drivers are available |
+| **X11**        | WebGpu or OpenGL    | OpenGL is a reliable fallback                      |
 
 **NVIDIA users:** Ensure you have the proprietary NVIDIA drivers installed.
 Nouveau drivers may cause rendering issues with WebGpu.
@@ -181,10 +192,10 @@ Same as Linux — the `ssh_domains` table is empty by default. Add targets via
 
 ### GPU configuration (macOS)
 
-| Hardware | Backend | Notes |
-|----------|---------|-------|
-| **Apple Silicon (M1/M2/M3/M4)** | WebGpu (Metal) | Best performance, selected automatically |
-| **Intel Mac** | WebGpu or OpenGL | Metal still works; OpenGL is fallback |
+| Hardware                        | Backend          | Notes                                    |
+| ------------------------------- | ---------------- | ---------------------------------------- |
+| **Apple Silicon (M1/M2/M3/M4)** | WebGpu (Metal)   | Best performance, selected automatically |
+| **Intel Mac**                   | WebGpu or OpenGL | Metal still works; OpenGL is fallback    |
 
 The GPU auto-picker will prefer the Metal backend on Apple Silicon. No manual
 configuration should be needed.
@@ -219,14 +230,14 @@ brew install --cask font-monaspace
 
 ## Platform detection
 
-The config automatically detects the running platform via
-`utils/fn/fs.lua:platform()`, which parses `wezterm.target_triple`:
+The config automatically detects the running platform via the [warp.wz](https://github.com/sravioli/warp.wz) filesystem
+module's `platform()` function, which parses `wezterm.target_triple`:
 
 | Triple contains | Platform | Path separator |
-|----------------|----------|---------------|
-| `windows` | Windows | `\` |
-| `apple` | macOS | `/` |
-| `linux` | Linux | `/` |
+| --------------- | -------- | -------------- |
+| `windows`       | Windows  | `\`            |
+| `apple`         | macOS    | `/`            |
+| `linux`         | Linux    | `/`            |
 
 This value is memoized — it's resolved once and cached for the lifetime of the
 WezTerm process. Platform-specific code paths use `fs.is_win` (cached boolean)
