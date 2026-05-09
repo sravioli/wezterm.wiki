@@ -83,7 +83,7 @@ are truncated.
 This is the **responsive design working as intended**. The status bar uses a
 budget-aware rendering system with fallback modes:
 
-```
+```text
 full  -->  trim  -->  text  -->  icon  -->  (hidden)
 ```
 
@@ -143,29 +143,29 @@ indicators may not look as expected. Each mode uses a specific index:
 | Font   | `ansi[7]`    |
 | Copy   | `brights[3]` |
 | Search | `brights[4]` |
-| Pick   | `ansi[2]`    |
+| Lantern | `ansi[2]`  |
 
 ---
 
 ## Font issues
 
-### Custom font not appearing in picker
+### Custom font not appearing in Lantern
 
-**Symptom:** Added a font file to `picker/assets/fonts/` but it doesn't show in
-the picker.
+**Symptom:** Added a font flame but it does not show in the selector.
 
 1. **File must return the correct structure.** Ensure your file exports both
-   `get()` and `activate()` functions. See
-   [Customization - Adding a font family](Customization#adding-a-font-family).
+   `glow()` and `ignite()` functions. See
+   [Customization - Adding a font preset](Customization#adding-a-font-preset).
 
-2. **File must have `.lua` extension.** The picker scans for `*.lua` files only.
+2. **File must have `.lua` extension.** Folder-backed Lantern wicks scan for
+   `*.lua` files only.
 
 3. **Font must be installed on the system.** WezTerm can only use fonts that are
    installed in your operating system's font directory.
 
-4. **Restart WezTerm** or press `<C-S-r>` to reload the config. Picker choices
-   are cached after first use - you can also clear the cache from the command
-   palette (`<C-S-p>` → "Invalidate cache").
+4. **Restart WezTerm** or press `<C-S-r>` to reload the config. Lantern flame
+   directory scans are cached; you can also clear the cache from the command
+   palette (`<C-S-p>` -> "Invalidate cache").
 
 ### Font rendering looks wrong after switching
 
@@ -173,10 +173,10 @@ the picker.
 styles don't work correctly.
 
 The default `config/font.lua` includes specific `font_rules` for Monaspace
-variants (italic, bold, bold-italic). When you switch to a different font via the
-picker, those rules may conflict. Most font picker assets clear the `font_rules`
-table - check your font's `activate()` function. The `reset.lua` asset restores
-the full default font configuration.
+variants (italic, bold, bold-italic). When you switch to a different font via
+Lantern, those rules may conflict. Most font flames clear the `font_rules` table
+- check your flame's `ignite()` function. The built-in reset flame restores the
+default font configuration.
 
 ---
 

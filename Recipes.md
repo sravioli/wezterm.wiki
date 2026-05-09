@@ -131,11 +131,11 @@ right-click the new tab button.
 
 ---
 
-## Adding a GPU picker keybinding
+## Adding a direct GPU selector keybinding
 
-The GPU picker is already defined in `picker/gpu.lua` but isn't bound to a key
-by default. To add it to pick mode, you'd modify `mappings/modes.lua` - but it's
-easier to launch it from the command palette (`<C-S-p>`).
+Lantern already exposes the GPU selector in Lantern mode (`<leader>p`, then
+`g`) and from the command palette. Add a direct binding only if you want one
+keystroke for adapter selection.
 
 For a direct keybinding via overrides:
 
@@ -144,7 +144,7 @@ For a direct keybinding via overrides:
 return {
   keys = {
     add = {
-      { "<leader>g", require("picker.gpu"):pick(), "gpu picker" },
+      { "<leader>g", require("plugs.lantern").light.gpu(), "GPU selector" },
     },
   },
 }
@@ -250,7 +250,7 @@ return {
 
 ---
 
-## Changing the font without the picker
+## Changing the font without Lantern
 
 ```lua
 -- overrides/config/init.lua

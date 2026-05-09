@@ -14,14 +14,14 @@ All keybindings use Vim-style notation. The **leader key** is `<C-Space>`
 
 Modes are activated via leader key combos. Press `<ESC>` to exit any mode.
 
-| Keys        | Mode   | Behavior                                                      |
-| ----------- | ------ | ------------------------------------------------------------- |
-| `<leader>h` | Help   | One-shot - shows all keybindings as a reference overlay       |
-| `<leader>w` | Window | Sticky - stays active until `<ESC>` for pane management       |
-| `<leader>f` | Font   | Sticky - stays active until `<ESC>` for font size adjustments |
-| `<leader>c` | Copy   | Built-in - Vim-style text selection and navigation            |
-| `<leader>s` | Search | Built-in - pattern matching and navigation                    |
-| `<leader>p` | Pick   | One-shot - quick access to pickers                            |
+| Keys        | Mode    | Behavior                                                      |
+| ----------- | ------- | ------------------------------------------------------------- |
+| `<leader>h` | Help    | One-shot - shows all keybindings as a reference overlay       |
+| `<leader>w` | Window  | Sticky - stays active until `<ESC>` for pane management       |
+| `<leader>f` | Font    | Sticky - stays active until `<ESC>` for font size adjustments |
+| `<leader>c` | Copy    | Built-in - Vim-style text selection and navigation            |
+| `<leader>s` | Search  | Built-in - pattern matching and navigation                    |
+| `<leader>p` | Lantern | One-shot - quick access to Lantern selectors                  |
 
 Each mode shows **guided prompts** in the tab bar, styled with a distinct color.
 Prompts adapt responsively to the terminal width - if space is tight, they
@@ -142,21 +142,28 @@ Pane management: splitting, navigation, resizing, and more. This mode is
 
 </details>
 
-### Pick mode
+### Lantern mode
 
-Quick access to interactive pickers. This mode is **one-shot** - it exits after
-a single selection.
+Quick access to Lantern wicks. This mode is **one-shot** - it exits after a
+single selection.
 
 <details>
-<summary>Show all pick-mode keybindings</summary>
+<summary>Show all Lantern-mode keybindings</summary>
 
-| Key     | Action             |
-| ------- | ------------------ |
-| `<ESC>` | Exit pick mode     |
-| `c`     | Colorscheme picker |
-| `f`     | Font picker        |
-| `s`     | Font size picker   |
-| `l`     | Line height picker |
+| Key     | Action                    |
+| ------- | ------------------------- |
+| `<ESC>` | Exit Lantern mode         |
+| `c`     | Colorscheme selector      |
+| `f`     | Font selector             |
+| `s`     | Font size selector        |
+| `l`     | Line height selector      |
+| `g`     | GPU selector              |
+| `o`     | Window opacity selector   |
+| `p`     | Window padding selector   |
+| `u`     | Cursor style selector     |
+| `i`     | Inactive pane opacity     |
+| `a`     | Font ligatures selector   |
+| `t`     | Tab bar style selector    |
 
 </details>
 

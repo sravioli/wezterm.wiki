@@ -82,8 +82,8 @@ Windows, this typically selects:
 - **DirectX 12** (via the D3D12 backend) on modern hardware
 - **Vulkan** if available and preferred
 
-The GPU auto-picker (`picker/assets/gpus/gpus.lua`) enumerates available adapters
-via `wezterm.gui.enumerate_gpus()` and selects the best one. Battery-aware power
+Lantern's GPU helper enumerates available adapters via
+`wezterm.gui.enumerate_gpus()` and selects the best one. Battery-aware power
 preference is also applied:
 
 | Battery level | Power preference    |
@@ -102,8 +102,9 @@ return {
 }
 ```
 
-Use the **GPU picker** (`<leader>p` then a custom key if you add one, or via the
-command palette) to interactively select a different adapter.
+Use the **Lantern GPU selector** with `<leader>p` then `g`, or launch
+`Lantern: GPU` from the command palette, to interactively select a different
+adapter.
 
 ### Windows paths
 
@@ -197,7 +198,7 @@ Same as Linux - the `ssh_domains` table is empty by default. Add targets via
 | **Apple Silicon (M1/M2/M3/M4)** | WebGpu (Metal)   | Best performance, selected automatically |
 | **Intel Mac**                   | WebGpu or OpenGL | Metal still works; OpenGL is fallback    |
 
-The GPU auto-picker will prefer the Metal backend on Apple Silicon. No manual
+The Lantern GPU helper prefers the Metal backend on Apple Silicon. No manual
 configuration should be needed.
 
 If you encounter issues:

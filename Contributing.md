@@ -23,20 +23,21 @@ For the full contributing guide, please see
 
 ### Colorschemes
 
-Add a `.lua` file to `picker/assets/colorschemes/`. The file must export
-`get()` and `activate()` functions. See
+Add a Lantern flame under the relevant plugin or user flame directory. The file
+must export `glow()` and `ignite()` functions. See
 [Customization - Adding a colorscheme](Customization#adding-a-colorscheme) for
 the full template.
 
 ### Font families
 
-Add a `.lua` file to `picker/assets/fonts/`. See
-[Customization - Adding a font family](Customization#adding-a-font-family).
+Add a Lantern font flame. See
+[Customization - Adding a font preset](Customization#adding-a-font-preset).
 
-### Pickers
+### Lantern wicks
 
-Create a new picker in `picker/` with its assets in `picker/assets/<name>/`.
-See [Customization - Creating custom pickers](Customization#creating-custom-pickers).
+Create a new wick with `require("plugs.lantern").add_wick(...)` and back it with
+inline flames, module flames, or `flame_dirs`. See
+[Customization - Creating custom Lantern wicks](Customization#creating-custom-lantern-wicks).
 
 ### Bug fixes and features
 
@@ -51,20 +52,21 @@ See [Customization - Creating custom pickers](Customization#creating-custom-pick
 
 - **Indentation:** 2 spaces.
 - **Naming:** `snake_case` for variables and functions, `PascalCase` for
-  classes/modules (e.g., `Config`, `Picker`, `Layout`).
+  class-like types (e.g., `Config`, `Ribbon`, `Lantern.Wick`).
 - **Type annotations:** Use LuaCATS `@class`, `@param`, `@return`, `@field`
   annotations for all public APIs. The documentation is auto-generated from
   these.
 - **Module pattern:** Modules typically create a local `M = {}` table, populate
   it, and `return M`.
 - **Lazy loading:** Prefer `require` inside functions for heavy dependencies,
-  or use the `__index` metamethod pattern (see `utils/fn/init.lua`).
+  or use plugin-level cached discovery when a feature depends on filesystem
+  scans.
 
 ### Commit messages
 
 This project uses **Conventional Commits**:
 
-```
+```text
 <type>(<scope>): <description>
 
 [optional body]
