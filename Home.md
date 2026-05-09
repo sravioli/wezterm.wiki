@@ -1,32 +1,31 @@
 # sravioli/wezterm
 
-A feature-rich, highly customizable [WezTerm](https://wezfurlong.org/wezterm/)
-configuration written in Lua. It turns stock WezTerm into a modern,
-Vim-flavored terminal experience with responsive UI, modal keybindings,
-Lantern selectors, and a plugin-oriented extension layer.
+A modular [WezTerm](https://wezfurlong.org/wezterm/) configuration written in
+Lua. It adds a Vim-style key layer, responsive status bars, Lantern selectors,
+and a small plugin stack around WezTerm's Lua config.
 
 > **Requires [WezTerm nightly](https://wezfurlong.org/wezterm/installation.html)**
 
-## Features at a glance
+## Features
 
 | Feature                    | Description                                                               |
 | -------------------------- | ------------------------------------------------------------------------- |
 | **Responsive status bar**  | Battery, clock, hostname, cwd, mode, and key hints adapt to available width |
-| **6 modal modes**          | Copy, Search, Font, Window, Lantern, Help, each with guided prompts        |
+| **6 modal modes**          | Copy, Search, Font, Window, Lantern, and Help modes with tab bar hints     |
 | **11 Lantern selectors**   | Colorschemes, fonts, GPU, opacity, padding, cursor, ligatures, tab style   |
 | **Vim-style keybindings**  | `<C-Space>` leader key with Chord translating Vim notation to WezTerm keys |
 | **Plugin-backed UI**       | Ribbon formats segments, Sigil provides icons, Warp/Memo/Log handle helpers |
-| **Override system**        | Customize without editing core files via the `overrides/` directory        |
+| **Override system**        | Local changes live in `overrides/` instead of core files                   |
 | **Cross-platform defaults**| Windows, Linux, macOS, WSL, GPU, and font-aware defaults                   |
 | **Smart tab bar**          | Process/directory detection, Neovim integration, shell-aware formatting    |
 
 ## Quick start
 
 After [installing](https://github.com/sravioli/wezterm#installation) the
-configuration, press `Ctrl+Space` then `h` to enter **Help Mode** and see the
+configuration, press `Ctrl+Space` then `h` to enter Help mode and see the
 available keybindings.
 
-**Essential leader combos:**
+Common leader combos:
 
 | Keys          | Mode                                         |
 | ------------- | -------------------------------------------- |
@@ -52,7 +51,7 @@ available keybindings.
 </td>
 <td width="50%">
 
-### Reference & help
+### Reference and help
 
 - **[Architecture](Architecture)** - Project structure, load order, patterns
 - **[Platform Setup](Platform-Setup)** - Windows, Linux, macOS specifics

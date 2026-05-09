@@ -1,8 +1,7 @@
 # Architecture
 
-This page describes the project structure, configuration load order, design
-patterns, and extension points. It is intended for contributors and power users
-who want to understand how the config works internally.
+This page maps the project structure, load order, and extension points. It is
+for contributors and for users who want to change internals without guessing.
 
 ## Project structure
 
@@ -68,9 +67,9 @@ overrides/                   -- User customization (git-ignored)
 
 ## External plugins
 
-The `plugs/` directory wraps `wezterm.plugin.require()` calls for each external
-plugin. Consumer files import via `require "plugs.<name>"` instead of calling
-`wezterm.plugin.require()` directly.
+`plugs/` is the boundary between the config and external plugins. Files in the
+rest of the config use `require "plugs.<name>"`; only plug wrappers call
+`wezterm.plugin.require()`.
 
 | Plugin                                                 | Description                                              |
 | ------------------------------------------------------ | -------------------------------------------------------- |
@@ -119,8 +118,8 @@ wezterm.lua
 
 ## Override system
 
-The `overrides/` directory is **git-ignored** and lets you customize behavior
-without editing core files. Each target has an `init.lua` entry point.
+The `overrides/` directory is git-ignored. Use it for local changes instead of
+editing core files. Each target has an `init.lua` entry point.
 
 | Override                      | Entry point                    | Merge point                       | Strategy                                      |
 | ----------------------------- | ------------------------------ | --------------------------------- | --------------------------------------------- |
@@ -237,14 +236,14 @@ are shallow-merged in order at `:init()` time. Strict mode is enabled through
 
 Local code delegates reusable behavior to standalone plugins:
 
-- **Chord** translates Vim-style key notation, registers key tables, applies
+- Chord translates Vim-style key notation, registers key tables, applies
   mapping overrides, and renders paginated hint bars.
-- **Lantern** owns selector state, built-in wicks/flames, persisted selection
+- Lantern owns selector state, built-in wicks/flames, persisted selection
   restore, and custom user wicks.
-- **Ribbon** builds `wezterm.format()` item arrays for tabs, status cells, and
+- Ribbon builds `wezterm.format()` item arrays for tabs, status cells, and
   hints.
-- **Sigil** centralizes icons, process labels, and identity colors.
-- **Warp**, **Memo**, and **Log** provide utility helpers, persistence, and
+- Sigil provides icons, process labels, and identity colors.
+- Warp, Memo, and Log provide utility helpers, persistence, and
   logging.
 
 ### Lazy loading and cached discovery

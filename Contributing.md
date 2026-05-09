@@ -1,23 +1,22 @@
 # Contributing
 
-Thank you for your interest in contributing! This page provides a quick overview.
-For the full contributing guide, please see
+This is the short version. For the full contributing guide, see
 [CONTRIBUTING.md](https://github.com/sravioli/wezterm/blob/main/.github/contributing.md).
 
 ## Quick links
 
 - [Report a bug](https://github.com/sravioli/wezterm/issues/new)
-- [Suggest an enhancement](https://github.com/sravioli/wezterm/issues)
+- [Suggest a change](https://github.com/sravioli/wezterm/issues)
 - [Code of Conduct](https://github.com/sravioli/wezterm/blob/main/code_of_conduct.md)
 
 ## Getting started
 
-1. **Fork** the repository.
-2. **Create a branch** from `main`: `git switch -c feat/my-feature`
+1. Fork the repository.
+2. Create a branch from `main`: `git switch -c feat/my-feature`
 3. Make your changes.
-4. **Commit** using [Conventional Commits](https://www.conventionalcommits.org)
+4. Commit using [Conventional Commits](https://www.conventionalcommits.org)
    (enforced via [cocogitto](https://github.com/cocogitto/cocogitto)).
-5. **Push** and open a Pull Request.
+5. Push and open a Pull Request.
 
 ## What can you contribute?
 
@@ -50,15 +49,15 @@ inline flames, module flames, or `flame_dirs`. See
 
 ### Lua conventions
 
-- **Indentation:** 2 spaces.
-- **Naming:** `snake_case` for variables and functions, `PascalCase` for
+- Indentation: 2 spaces.
+- Naming: `snake_case` for variables and functions, `PascalCase` for
   class-like types (e.g., `Config`, `Ribbon`, `Lantern.Wick`).
-- **Type annotations:** Use LuaCATS `@class`, `@param`, `@return`, `@field`
+- Type annotations: use LuaCATS `@class`, `@param`, `@return`, `@field`
   annotations for all public APIs. The documentation is auto-generated from
   these.
-- **Module pattern:** Modules typically create a local `M = {}` table, populate
+- Module pattern: modules typically create a local `M = {}` table, populate
   it, and `return M`.
-- **Lazy loading:** Prefer `require` inside functions for heavy dependencies,
+- Lazy loading: prefer `require` inside functions for heavy dependencies,
   or use plugin-level cached discovery when a feature depends on filesystem
   scans.
 
@@ -74,7 +73,7 @@ This project uses **Conventional Commits**:
 [optional footer(s)]
 ```
 
-**Types used in this project:**
+Types used in this project:
 
 | Type       | Description                 | Appears in changelog |
 | ---------- | --------------------------- | -------------------- |

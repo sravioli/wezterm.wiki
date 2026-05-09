@@ -1,8 +1,7 @@
 # Recipes
 
-Practical examples for common customization tasks. Each recipe is self-contained
-and uses the [override system](Customization#using-the-override-system) so you
-never have to edit core files.
+These examples use the [override system](Customization#using-the-override-system)
+so local changes stay out of core files.
 
 ---
 
@@ -284,7 +283,7 @@ return {
 
 ## Performance tuning for low-powered machines
 
-1. **Reduce logging overhead:**
+1. Reduce logging overhead:
 
    ```lua
    -- overrides/opts/init.lua
@@ -297,7 +296,7 @@ return {
    }
    ```
 
-2. **Use a lighter GPU backend:**
+2. Use a lighter GPU backend:
 
    ```lua
    -- overrides/config/init.lua
@@ -307,7 +306,7 @@ return {
    }
    ```
 
-3. **Simplify the status bar:**
+3. Simplify the status bar:
 
    ```lua
    -- overrides/opts/init.lua  (merge with the table above)

@@ -1,8 +1,7 @@
-# Platform Setup
+# Platform setup
 
-This configuration is cross-platform and includes platform-specific features for
-Windows, Linux, and macOS. This page documents the differences and setup
-requirements for each.
+The config runs on Windows, Linux, and macOS. This page covers the setup details
+that differ by platform.
 
 ---
 
@@ -52,7 +51,7 @@ wsl_domains = {
 }
 ```
 
-> **Important:** Change the `username` values to match your WSL setup. Use the
+> Change the `username` values to match your WSL setup. Use the
 > [override system](Customization#using-the-override-system) to avoid editing
 > core files:
 >
@@ -76,11 +75,11 @@ WSL domains appear in the launcher menu (right-click the new tab button or press
 
 ### GPU configuration (Windows)
 
-The default GPU backend is **WebGpu** with automatic adapter selection. On
+The default GPU backend is WebGpu with automatic adapter selection. On
 Windows, this typically selects:
 
-- **DirectX 12** (via the D3D12 backend) on modern hardware
-- **Vulkan** if available and preferred
+- DirectX 12 (via the D3D12 backend) on modern hardware
+- Vulkan if available and preferred
 
 Lantern's GPU helper enumerates available adapters via
 `wezterm.gui.enumerate_gpus()` and selects the best one. Battery-aware power
@@ -102,7 +101,7 @@ return {
 }
 ```
 
-Use the **Lantern GPU selector** with `<leader>p` then `g`, or launch
+Use the Lantern GPU selector with `<leader>p` then `g`, or launch
 `Lantern: GPU` from the command palette, to interactively select a different
 adapter.
 
@@ -148,13 +147,13 @@ WezTerm's WebGpu backend on Linux works with:
 
 | Display server | Recommended backend | Notes                                              |
 | -------------- | ------------------- | -------------------------------------------------- |
-| **Wayland**    | WebGpu (Vulkan)     | Best performance when Vulkan drivers are available |
-| **X11**        | WebGpu or OpenGL    | OpenGL is a reliable fallback                      |
+| Wayland        | WebGpu (Vulkan)     | Best performance when Vulkan drivers are available |
+| X11            | WebGpu or OpenGL    | OpenGL is a reliable fallback                      |
 
-**NVIDIA users:** Ensure you have the proprietary NVIDIA drivers installed.
+NVIDIA users: ensure you have the proprietary NVIDIA drivers installed.
 Nouveau drivers may cause rendering issues with WebGpu.
 
-**AMD/Intel users:** Mesa drivers with Vulkan support (via `vulkan-intel` or
+AMD/Intel users: Mesa drivers with Vulkan support (via `vulkan-intel` or
 `amdvlk` / `vulkan-radeon`) provide the best WebGpu experience.
 
 If you experience graphical glitches:
@@ -240,6 +239,6 @@ module's `platform()` function, which parses `wezterm.target_triple`:
 | `apple`         | macOS    | `/`            |
 | `linux`         | Linux    | `/`            |
 
-This value is memoized - it's resolved once and cached for the lifetime of the
+This value is memoized. It is resolved once and cached for the lifetime of the
 WezTerm process. Platform-specific code paths use `fs.is_win` (cached boolean)
 for fast checks without function call overhead.

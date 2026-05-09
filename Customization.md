@@ -1,8 +1,8 @@
 # Customization
 
-This config is designed to be extended without editing core files. The primary
-mechanisms are the **override system**, **Chord keybinding overrides**,
-**Lantern custom wicks**, and **status bar options**.
+You can change most behavior without editing core files. Use overrides for
+local config, Chord for keymaps, Lantern for selectors, and `opts/statusbar.lua`
+for status bar layout.
 
 ## Using the override system
 
@@ -18,8 +18,8 @@ Each target has an `init.lua` entry point that is loaded via `require`:
 
 ### Overriding options
 
-Create `overrides/opts/init.lua`. The returned table must **mirror the structure
-of `opts/`** and is deep-merged with `"force"` behavior.
+Create `overrides/opts/init.lua`. The returned table must mirror the structure
+of `opts/` and is deep-merged with `"force"` behavior.
 
 ```lua
 -- overrides/opts/init.lua
@@ -174,15 +174,15 @@ return {
 
 Lantern wraps WezTerm's
 [InputSelector](https://wezfurlong.org/wezterm/config/lua/keyassignment/InputSelector.html).
-A **wick** is a selector. A **flame** provides choices with `glow()` and applies
-the selected choice with `ignite(config, ctx)`.
+A wick is the selector. A flame supplies choices with `glow()` and applies the
+selected choice with `ignite(config, ctx)`.
 
 The main config loads Lantern through `plugs/lantern.lua`, so user code should
 also import it through `plugs.lantern`.
 
 ### Inline wick
 
-Register small custom selectors directly from an override or event module:
+Register small selectors directly from an override or event module:
 
 ```lua
 -- overrides/events/init.lua
@@ -226,7 +226,7 @@ return {
 ### Folder-backed flames
 
 For larger preset collections, use `flame_dirs`. Lantern scans the directory
-when the wick opens and caches the discovered modules.
+when the wick opens and then caches the discovered modules.
 
 ```lua
 -- overrides/events/init.lua
@@ -389,10 +389,10 @@ return {
 }
 ```
 
-**Layout rules:**
+Layout rules:
 
 - Items in the `left` or `right` arrays are rendered in order.
-- Items wrapped in a nested table form a **group**. The renderer distributes
+- Items wrapped in a nested table form a group. The renderer distributes
   available width among group members using greedy best-fit.
 - Available modules: `leader`, `workspace`, `mode`, `keys`, `cwd`, `hostname`,
   `clock`, `battery`.
