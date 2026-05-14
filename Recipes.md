@@ -132,9 +132,9 @@ right-click the new tab button.
 
 ## Adding a direct GPU selector keybinding
 
-Lantern already exposes the GPU selector in Lantern mode (`<leader>p`, then
-`g`) and from the command palette. Add a direct binding only if you want one
-keystroke for adapter selection.
+[Lantern](https://github.com/sravioli/lantern.wz) already exposes the GPU
+selector in Lantern mode (`<leader>p`, then `g`) and from the command palette.
+Add a direct binding only if you want one keystroke for adapter selection.
 
 For a direct keybinding via overrides:
 
@@ -249,7 +249,7 @@ return {
 
 ---
 
-## Changing the font without Lantern
+## Changing the font without the selector
 
 ```lua
 -- overrides/config/init.lua

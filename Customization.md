@@ -1,8 +1,9 @@
 # Customization
 
 You can change most behavior without editing core files. Use overrides for
-local config, Chord for keymaps, Lantern for selectors, and `opts/statusbar.lua`
-for status bar layout.
+local config, [Chord](https://github.com/sravioli/chord.wz) for keymaps,
+[Lantern](https://github.com/sravioli/lantern.wz) for selectors, and
+`opts/statusbar.lua` for status bar layout.
 
 ## Using the override system
 
@@ -172,13 +173,13 @@ return {
 
 ## Creating custom Lantern wicks
 
-Lantern wraps WezTerm's
+[Lantern](https://github.com/sravioli/lantern.wz) wraps WezTerm's
 [InputSelector](https://wezfurlong.org/wezterm/config/lua/keyassignment/InputSelector.html).
 A wick is the selector. A flame supplies choices with `glow()` and applies the
 selected choice with `ignite(config, ctx)`.
 
-The main config loads Lantern through `plugs/lantern.lua`, so user code should
-also import it through `plugs.lantern`.
+The main config loads it through `plugs/lantern.lua`, so user code should also
+import it through `plugs.lantern`.
 
 ### Inline wick
 
@@ -208,7 +209,7 @@ lantern.add_wick("scrollback-size", {
 })
 ```
 
-Bind it through Chord overrides:
+Bind it through [Chord](https://github.com/sravioli/chord.wz) overrides:
 
 ```lua
 -- overrides/mappings/init.lua
@@ -225,8 +226,8 @@ return {
 
 ### Folder-backed flames
 
-For larger preset collections, use `flame_dirs`. Lantern scans the directory
-when the wick opens and then caches the discovered modules.
+For larger preset collections, use `flame_dirs`. The wick scans the directory
+when it opens and then caches the discovered modules.
 
 ```lua
 -- overrides/events/init.lua
@@ -279,7 +280,8 @@ return M
 
 ## Adding colorschemes
 
-For a user colorscheme, register a custom Lantern wick or add a flame directory
+For a user colorscheme, register a custom
+[Lantern](https://github.com/sravioli/lantern.wz) wick or add a flame directory
 under your config. The flame can write either `color_scheme` or `colors` into
 the config override table.
 
@@ -313,7 +315,8 @@ lantern.add_wick("my-colors", {
 })
 ```
 
-Built-in color tables are available through `require("plugs.lantern").color`.
+Built-in color tables are available through
+`require("plugs.lantern").color`.
 
 ## Adding a font preset
 

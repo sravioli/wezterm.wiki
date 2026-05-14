@@ -81,9 +81,9 @@ Windows, this typically selects:
 - DirectX 12 (via the D3D12 backend) on modern hardware
 - Vulkan if available and preferred
 
-Lantern's GPU helper enumerates available adapters via
-`wezterm.gui.enumerate_gpus()` and selects the best one. Battery-aware power
-preference is also applied:
+[Lantern](https://github.com/sravioli/lantern.wz)'s GPU helper enumerates
+available adapters via `wezterm.gui.enumerate_gpus()` and selects the best one.
+Battery-aware power preference is also applied:
 
 | Battery level | Power preference    |
 | ------------- | ------------------- |
@@ -101,15 +101,15 @@ return {
 }
 ```
 
-Use the Lantern GPU selector with `<leader>p` then `g`, or launch
-`Lantern: GPU` from the command palette, to interactively select a different
-adapter.
+Use that GPU selector with `<leader>p` then `g`, or launch `Lantern: GPU` from
+the command palette, to interactively select a different adapter.
 
 ### Windows paths
 
 The config uses `$env:USERPROFILE/.config/wezterm` as the installation path on
-Windows. Path separators are handled by the [warp.wz](https://github.com/sravioli/warp.wz) filesystem module which detects the
-platform and uses `\\` on Windows.
+Windows. Path separators are handled by the
+[warp.wz](https://github.com/sravioli/warp.wz) filesystem module, which detects
+the platform and uses `\\` on Windows.
 
 ---
 
@@ -197,8 +197,8 @@ Same as Linux - the `ssh_domains` table is empty by default. Add targets via
 | **Apple Silicon (M1/M2/M3/M4)** | WebGpu (Metal)   | Best performance, selected automatically |
 | **Intel Mac**                   | WebGpu or OpenGL | Metal still works; OpenGL is fallback    |
 
-The Lantern GPU helper prefers the Metal backend on Apple Silicon. No manual
-configuration should be needed.
+The [Lantern](https://github.com/sravioli/lantern.wz) GPU helper prefers the
+Metal backend on Apple Silicon. No manual configuration should be needed.
 
 If you encounter issues:
 
@@ -230,8 +230,9 @@ brew install --cask font-monaspace
 
 ## Platform detection
 
-The config automatically detects the running platform via the [warp.wz](https://github.com/sravioli/warp.wz) filesystem
-module's `platform()` function, which parses `wezterm.target_triple`:
+The config automatically detects the running platform via the
+[warp.wz](https://github.com/sravioli/warp.wz) filesystem module's
+`platform()` function, which parses `wezterm.target_triple`:
 
 | Triple contains | Platform | Path separator |
 | --------------- | -------- | -------------- |

@@ -1,7 +1,8 @@
 # Keybindings
 
-All keybindings use Vim-style notation. The **leader key** is `<C-Space>`
-(`Ctrl+Space`) with a 1000ms timeout. Modifier keys:
+All keybindings use Vim-style notation through
+[Chord](https://github.com/sravioli/chord.wz). The **leader key** is
+`<C-Space>` (`Ctrl+Space`) with a 1000ms timeout. Modifier keys:
 
 | Notation   | Modifier        |
 | ---------- | --------------- |
@@ -21,11 +22,25 @@ Modes are activated via leader key combos. Press `<ESC>` to exit any mode.
 | `<leader>f` | Font    | Sticky - stays active until `<ESC>` for font size adjustments |
 | `<leader>c` | Copy    | Built-in - Vim-style text selection and navigation            |
 | `<leader>s` | Search  | Built-in - pattern matching and navigation                    |
-| `<leader>p` | Lantern | One-shot - quick access to Lantern selectors                  |
+| `<leader>p` | [Lantern](https://github.com/sravioli/lantern.wz) | One-shot - quick access to Lantern selectors                  |
 
-Each mode shows prompts in the tab bar. If the terminal is narrow, Chord
-shortens or paginates them. Hidden keys `<C-S-A-Left>` / `<C-S-A-Right>` move
-between hint pages.
+Each mode shows prompts in the tab bar. If the terminal is narrow, the hints
+shorten or paginate. Hidden keys `<C-S-A-Left>` / `<C-S-A-Right>` move between
+hint pages.
+
+## Command picker and key help
+
+[Chord](https://github.com/sravioli/chord.wz) also injects two global leader
+bindings:
+
+| Keys              | Action                                                    |
+| ----------------- | --------------------------------------------------------- |
+| `<leader><Space>` | Opens the searchable command picker                       |
+| `<leader>?`       | Opens the searchable keybinding overlay                   |
+
+The command picker includes registered commands, configured keys, key-table
+entries, and WezTerm defaults. The key help overlay focuses on registered
+commands, top-level keys, and key-table entries.
 
 ---
 
@@ -143,8 +158,8 @@ and stays active until you press `<ESC>`.
 
 ### Lantern mode
 
-Lantern mode opens selectors for config choices. This mode is one-shot and
-exits after a single selection.
+[Lantern](https://github.com/sravioli/lantern.wz) mode opens selectors for
+config choices. This mode is one-shot and exits after a single selection.
 
 <details>
 <summary>Show all Lantern-mode keybindings</summary>
@@ -189,6 +204,8 @@ These keybindings are always available (outside of any modal key table).
 | `<C-S-l>`              | Show debug overlay                       |
 | `<C-S-n>`              | Spawn new window                         |
 | `<C-S-p>`              | Activate command palette                 |
+| `<leader><Space>`      | Activate command picker                  |
+| `<leader>?`            | Activate key help overlay                |
 | `<C-S-r>`              | Reload configuration                     |
 | `<C-S-t>`              | Spawn tab in current pane domain         |
 | `<C-S-u>`              | Character select (copy to clipboard)     |

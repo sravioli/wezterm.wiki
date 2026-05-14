@@ -22,20 +22,21 @@ This is the short version. For the full contributing guide, see
 
 ### Colorschemes
 
-Add a Lantern flame under the relevant plugin or user flame directory. The file
-must export `glow()` and `ignite()` functions. See
+Add a [Lantern](https://github.com/sravioli/lantern.wz) flame under the
+relevant plugin or user flame directory. The file must export `glow()` and
+`ignite()` functions. See
 [Customization - Adding a colorscheme](Customization#adding-a-colorscheme) for
 the full template.
 
 ### Font families
 
-Add a Lantern font flame. See
+Add a font flame. See
 [Customization - Adding a font preset](Customization#adding-a-font-preset).
 
 ### Lantern wicks
 
-Create a new wick with `require("plugs.lantern").add_wick(...)` and back it with
-inline flames, module flames, or `flame_dirs`. See
+Create a new wick with `require("plugs.lantern").add_wick(...)` and back it
+with inline flames, module flames, or `flame_dirs`. See
 [Customization - Creating custom Lantern wicks](Customization#creating-custom-lantern-wicks).
 
 ### Bug fixes and features

@@ -94,7 +94,7 @@ If you want to reduce the number of elements shown (to give remaining ones more
 space), customize the layout:
 
 ```lua
--- overrides/opts/statusbar.lua
+-- overrides/opts/init.lua
 return {
   statusbar = {
     layout = {
@@ -149,7 +149,7 @@ indicators may not look as expected. Each mode uses a specific index:
 
 ## Font issues
 
-### Custom font not appearing in Lantern
+### Custom font not appearing in the selector
 
 Symptom: you added a font flame, but it does not show in the selector.
 
@@ -157,15 +157,16 @@ Symptom: you added a font flame, but it does not show in the selector.
    `glow()` and `ignite()` functions. See
    [Customization - Adding a font preset](Customization#adding-a-font-preset).
 
-2. The file must have a `.lua` extension. Folder-backed Lantern wicks scan for
-   `*.lua` files only.
+2. The file must have a `.lua` extension. Folder-backed wicks scan for `*.lua`
+   files only.
 
 3. The font must be installed on the system. WezTerm can only use fonts that are
    installed in your operating system's font directory.
 
-4. Restart WezTerm or press `<C-S-r>` to reload the config. Lantern flame
-   directory scans are cached; you can also clear the cache from the command
-   palette (`<C-S-p>` -> "Invalidate cache").
+4. Restart WezTerm or press `<C-S-r>` to reload the config.
+   [Lantern](https://github.com/sravioli/lantern.wz) flame directory scans are
+   cached; you can also clear the cache from the command palette (`<C-S-p>` ->
+   "Invalidate cache").
 
 ### Font rendering looks wrong after switching
 
@@ -174,9 +175,9 @@ styles don't work correctly.
 
 The default `config/font.lua` includes specific `font_rules` for Monaspace
 variants (italic, bold, bold-italic). When you switch to a different font via
-Lantern, those rules may conflict. Most font flames clear the `font_rules` table
-- check your flame's `ignite()` function. The built-in reset flame restores the
-default font configuration.
+[Lantern](https://github.com/sravioli/lantern.wz), those rules may conflict.
+Most font flames clear the `font_rules` table - check your flame's `ignite()`
+function. The built-in reset flame restores the default font configuration.
 
 ---
 

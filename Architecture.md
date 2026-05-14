@@ -89,6 +89,7 @@ The entry point is `wezterm.lua`. The load order is:
 ```text
 wezterm.lua
     |
+    |--> local chord = require "plugs.chord"
     |--> local lantern = require "plugs.lantern"
     |--> require "events"                         -- registers event handlers
     |       '--> events/init.lua
@@ -98,9 +99,8 @@ wezterm.lua
     |             '--> require "events.format-tab-title"  (always)
     |
     '--> require("config")
-          :add(lantern.rekindle())                 -- persisted Lantern state
           :add(require "mappings.default")         -- default keybindings
-          :add(require "mappings.modes")           -- modal key tables
+          :add(require("mappings.modes").config)   -- modal key tables
           :init()
             |
             |--> config/init.lua chains:
@@ -112,8 +112,12 @@ wezterm.lua
 
       wezterm.lua (post-init)
         |
+        |--> lantern.rekindle(config)              -- persisted Lantern state
+        |
         '--> pcall(require, "overrides.mappings")
-              '--> require("plugs.chord").apply_overrides(config, overrides)
+        |     '--> require("plugs.chord").apply_overrides(config, overrides)
+        |
+        '--> chord.apply(config)                   -- command picker, overlay, conflicts
 ```
 
 ## Override system
@@ -188,8 +192,9 @@ require "overrides.events.my-custom-event"
 
 ### overrides/mappings
 
-The entry point is `overrides/mappings/init.lua`. Chord applies these overrides
-to top-level `keys` and modal `key_tables`.
+The entry point is `overrides/mappings/init.lua`.
+[Chord](https://github.com/sravioli/chord.wz) applies these overrides to
+top-level `keys` and modal `key_tables`.
 
 ```lua
 -- overrides/mappings/init.lua
@@ -236,25 +241,31 @@ are shallow-merged in order at `:init()` time. Strict mode is enabled through
 
 Local code delegates reusable behavior to standalone plugins:
 
-- Chord translates Vim-style key notation, registers key tables, applies
-  mapping overrides, and renders paginated hint bars.
-- Lantern owns selector state, built-in wicks/flames, persisted selection
-  restore, and custom user wicks.
-- Ribbon builds `wezterm.format()` item arrays for tabs, status cells, and
-  hints.
-- Sigil provides icons, process labels, and identity colors.
-- Warp, Memo, and Log provide utility helpers, persistence, and
-  logging.
+- [Chord](https://github.com/sravioli/chord.wz) translates Vim-style key
+  notation, registers key tables, applies mapping overrides, renders paginated
+  hint bars, and provides the command picker and key help overlay.
+- [Lantern](https://github.com/sravioli/lantern.wz) owns selector state,
+  built-in wicks/flames, persisted selection restore, and custom user wicks.
+- [Ribbon](https://github.com/sravioli/ribbon.wz) builds `wezterm.format()`
+  item arrays for tabs, status cells, and hints.
+- [Sigil](https://github.com/sravioli/sigil.wz) provides icons, process labels,
+  and identity colors.
+- [Warp](https://github.com/sravioli/warp.wz),
+  [Memo](https://github.com/sravioli/memo.wz), and
+  [Log](https://github.com/sravioli/log.wz) provide utility helpers,
+  persistence, and logging.
 
 ### Lazy loading and cached discovery
 
 Several subsystems defer work until it is needed:
 
-- `utils/color.lua` lazily resolves colorscheme tables through Lantern.
-- Lantern wicks initialize their flames the first time the wick opens.
-- Folder-backed Lantern flames are discovered through cached directory scans.
-- Memo-backed caches avoid repeated path, status bar, and selector work during
-  a single WezTerm process.
+- `utils/color.lua` lazily resolves colorscheme tables through
+  [Lantern](https://github.com/sravioli/lantern.wz).
+- [Lantern](https://github.com/sravioli/lantern.wz) wicks initialize their
+  flames the first time the wick opens.
+- Folder-backed flames are discovered through cached directory scans.
+- [Memo](https://github.com/sravioli/memo.wz)-backed caches avoid repeated
+  path, status bar, and selector work during a single WezTerm process.
 
 ### Budget-aware rendering
 
@@ -272,7 +283,8 @@ narrow.
 
 ### Declarative keymapping
 
-Keybindings are written in Vim-style notation and processed by Chord:
+Keybindings are written in Vim-style notation and processed by
+[Chord](https://github.com/sravioli/chord.wz):
 
 ```lua
 -- Vim syntax             --> WezTerm native
@@ -281,8 +293,9 @@ Keybindings are written in Vim-style notation and processed by Chord:
 "<M-CR>"                  --> { key = "Enter", mods = "ALT" }
 ```
 
-Chord also powers the hint system. It collects entries with descriptions, packs
-them into width-constrained pages, and returns Ribbon-formatted segments for the
+It also powers the hint system. It collects entries with descriptions, packs
+them into width-constrained pages, and returns
+[Ribbon](https://github.com/sravioli/ribbon.wz)-formatted segments for the
 status bar.
 
 ### Condition combinators
@@ -329,7 +342,8 @@ The project uses WezTerm's WebGpu frontend with automatic adapter selection:
 - `webgpu_power_preference` is `"LowPower"` when battery is below 35%, otherwise
   `"HighPerformance"`.
 - `require("plugs.lantern").gpu().best()` selects the preferred adapter.
-- Lantern also exposes a manual GPU selector through `lantern.light.gpu()`.
+- [Lantern](https://github.com/sravioli/lantern.wz) also exposes a manual GPU
+  selector through `lantern.light.gpu()`.
 
 See [Platform Setup](Platform-Setup) for OS-specific GPU recommendations.
 
@@ -347,7 +361,7 @@ Right:  [ keys | cwd | hostname | clock | battery ]
 | `leader`    | Lightning bolt icon when leader key is pressed   | -                |
 | `workspace` | Workspace icon + name                            | -                |
 | `mode`      | Active key table icon + label with dynamic color | -                |
-| `keys`      | Paginated Chord hint bar from active key table   | -                |
+| `keys`      | Paginated [Chord](https://github.com/sravioli/chord.wz) hint bar from active key table | - |
 | `cwd`       | Git root or current directory with folder icon   | 1 (darkest)      |
 | `hostname`  | Hostname with monitor icon                       | 2                |
 | `clock`     | Time with day/night icon variants                | 3                |
@@ -360,10 +374,10 @@ Powerline arrow separators connect cells using the previous cell's background.
 
 | Event                     | File                                 | Description                                                             |
 | ------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| `format-tab-title`        | `events/format-tab-title.lua`        | Smart title: shell detection, Sigil icons, budget-aware truncation      |
+| `format-tab-title`        | `events/format-tab-title.lua`        | Smart title: shell detection, [Sigil](https://github.com/sravioli/sigil.wz) icons, budget-aware truncation |
 | `update-status`           | `events/update-status.lua`           | Renders left + right status bars through the renderer pipeline          |
 | `format-window-title`     | `events/format-window-title.lua`     | `[Z] [tab/total] title` format with nvim special-casing                 |
-| `augment-command-palette` | `events/augment-command-palette.lua` | Adds Lantern actions and cache invalidation                             |
+| `augment-command-palette` | `events/augment-command-palette.lua` | Adds [Lantern](https://github.com/sravioli/lantern.wz) actions, [Chord](https://github.com/sravioli/chord.wz) entries, and cache invalidation |
 | `new-tab-button-click`    | `events/new-tab-button-click.lua`    | Right-click shows launcher with domains                                 |
 
 All event handlers except `format-tab-title` are conditionally loaded based on
