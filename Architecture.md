@@ -29,6 +29,7 @@ opts/                        -- Configuration options and feature flags
   config.lua                 -- Color opacity and default dark/light schemes
   events.lua                 -- Feature flags for each event handler
   statusbar.lua              -- Status bar modules, layout, palette system
+  tabtitle.lua               -- Tab title truncation modes
   utils/
     init.lua                 -- Aggregates utility options
     config.lua               -- Logger settings and config builder flags

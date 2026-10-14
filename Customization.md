@@ -55,6 +55,7 @@ You can split options into multiple files, but an aggregating
 return {
   config = require "overrides.opts.config",
   statusbar = require "overrides.opts.statusbar",
+  tabtitle = require "overrides.opts.tabtitle",
   events = require "overrides.opts.events",
 }
 ```
@@ -402,3 +403,36 @@ Layout rules:
 
 See [Architecture](Architecture) for details on budget-aware rendering and the
 four-stop color palette.
+
+## Customizing tab titles
+
+Tab titles are formatted by `events/format-tab-title.lua`. When a title does
+not fit the tab, it is truncated with an ellipsis. The truncation side is
+configured per title kind in `opts/tabtitle.lua`:
+
+```lua
+{
+  truncate = {
+    copilot_idle = "right", -- Copilot idle pane cwd
+    copilot_chat = "right", -- Copilot chat/session title
+    shell = "right",        -- shell cwd
+    neovim = "right",       -- Neovim cwd
+    default = "right",      -- any other title
+  },
+}
+```
+
+Valid modes are `"left"` (`…ator.rebupk`), `"middle"` (`plasm…ator`), and
+`"right"` (`plasma-csd-gen…`). Override them with `overrides/opts/init.lua`:
+
+```lua
+-- overrides/opts/init.lua
+return {
+  tabtitle = {
+    truncate = {
+      shell = "left",
+      neovim = "middle",
+    },
+  },
+}
+```
