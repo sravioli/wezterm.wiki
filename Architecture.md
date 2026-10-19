@@ -282,6 +282,15 @@ full -> trim -> text -> icon -> hidden
 Modules with `can_hide = true` can be dropped entirely when the terminal is too
 narrow.
 
+Grouped modules (nested tables in the layout) are fitted together according to
+`opts.statusbar.fit`. The default `"exhaustive"` strategy tries every combination
+and keeps the one preserving the most information (visible modules, then
+modules showing text, then the least complete text grown first, so cells widen
+together). `"balanced"` shrinks every module to its icon before hiding any,
+then hands leftover columns back by `priority`; `"greedy"` fills left to
+right. Modules can offer shorter forms through `text.variants` and opt out of
+ellipsis truncation with `text.trim = false`.
+
 ### Declarative keymapping
 
 Keybindings are written in Vim-style notation and processed by

@@ -371,6 +371,7 @@ The status bar is configured in `opts/statusbar.lua`.
   position = "bottom",
   fancy = false,
   flexible = true,
+  fit = "exhaustive", -- "exhaustive" | "balanced" | "greedy"
 
   layout = {
     left = { "leader", "workspace", "mode" },
@@ -397,7 +398,14 @@ Layout rules:
 
 - Items in the `left` or `right` arrays are rendered in order.
 - Items wrapped in a nested table form a group. The renderer distributes
-  available width among group members using greedy best-fit.
+  available width among group members using the `fit` strategy. With
+  `"exhaustive"` (default) every combination is scored by how much information
+  it preserves, and the least complete cells grow first. With `"balanced"`
+  every member shrinks to its icon before any is hidden; leftover width goes
+  to members with the highest `priority` (ties follow layout order), and
+  trimmed text is used only when it shows at least `min_text` columns.
+- A module's `text.variants` lists shorter forms (longest first) tried before
+  icon-only; `text.trim = false` disables ellipsis truncation.
 - Available modules: `leader`, `workspace`, `mode`, `keys`, `cwd`, `hostname`,
   `clock`, `battery`.
 
