@@ -1,300 +1,155 @@
 # Architecture
 
-This page maps the project structure, load order, and extension points. It is
-for contributors and for users who want to change internals without guessing.
+This page maps the project structure, the load order, and where each feature
+lives. It is for contributors and for users who want to change internals
+without guessing.
+
+Since v7 most features come from plugins. This repository holds the plugin
+list, the WezTerm options, the key bindings, and the glue between them.
 
 ## Project structure
 
 ```text
-wezterm.lua                  -- Entry point
-config/                      -- Core configuration modules
-  init.lua                   -- Chains all config modules
-  appearance.lua             -- Colors, cursor, bell, window frame, exit behavior
-  font.lua                   -- Font families, sizes, rules, harfbuzz features
-  general.lua                -- Default program, WSL domains, launch menu, cwd
-  gpu.lua                    -- WebGpu backend and Lantern GPU selection
-  tab-bar.lua                -- Tab bar visibility, position, max width
-mappings/                    -- Keybinding definitions
-  default.lua                -- Default bindings and leader key
-  modes.lua                  -- Copy, search, font, window, help, Lantern tables
+wezterm.lua                  -- Entry point: bootstraps jetpack, builds the config
+plugins.lua                  -- jetpack spec: every plugin, its version range and setup
+jetpack-lock.json            -- Exact commit of every plugin
+config/                      -- WezTerm options
+  init.lua                   -- Chains the modules below
+  appearance.lua             -- Colorscheme, background, cursor, palette, window frame
+  font.lua                   -- Font families, size, rules, harfbuzz features
+  general.lua                -- Default program, launch menu, WSL/SSH/unix domains
+  gpu.lua                    -- WebGpu front end and battery-aware power preference
+  tab-bar.lua                -- Tab bar switches; position follows the status bar
+mappings/                    -- Key bindings, in Vim notation
+  default.lua                -- Global bindings and the leader key
+  modes.lua                  -- Copy, search, font, window, help and Lantern tables
 events/                      -- WezTerm event handlers
-  init.lua                   -- Conditional event registration based on opts
-  format-tab-title.lua       -- Smart tab title, process icons, budget-aware truncation
-  update-status.lua          -- Status bar rendering pipeline
-  format-window-title.lua    -- Window title: zoom indicator, tab index, process name
-  augment-command-palette.lua -- Lantern actions and cache invalidation
-  new-tab-button-click.lua   -- Right-click new tab button shows launcher
-opts/                        -- Configuration options and feature flags
-  init.lua                   -- Aggregates option modules and applies overrides
-  config.lua                 -- Color opacity and default dark/light schemes
-  events.lua                 -- Feature flags for each event handler
-  statusbar.lua              -- Status bar modules, layout, palette system
-  tabtitle.lua               -- Tab title truncation modes
-  utils/
-    init.lua                 -- Aggregates utility options
-    config.lua               -- Logger settings and config builder flags
-plugs/                       -- Centralized plugin requires
-  chord.lua                  -- Vim-style mappings, key tables, hint bars
-  kanagawa.lua               -- Colorscheme provider
-  lantern.lua                -- Selectors for colors, fonts, GPU, appearance
-  log.lua                    -- Logging framework
-  memo.lua                   -- Memoization and state persistence
-  ribbon.lua                 -- `wezterm.format()` item builder
-  sigil.lua                  -- Icons and identity colors
-  warp.lua                   -- String, filesystem, path, table, maths
-utils/                       -- Shared local utilities
-  assert/core.lua            -- Custom assertion helpers
-  bar-budget.lua             -- Width budget oracle for tab bar + status bar
-  color.lua                  -- Colorscheme helpers and tab button styling
-  conditions.lua             -- Condition combinators
-  config.lua                 -- Configuration class (fluent builder pattern)
-  renderer.lua               -- Status bar rendering engine
-plugins/                     -- Local plugin source checkouts for development
-  chord.wz/
-  kanagawa.wz/
-  lantern.wz/
-  log.wz/
-  memo.wz/
-  nap.wz/
-  ribbon.wz/
-  sigil.wz/
-  warp.wz/
-overrides/                   -- User customization (git-ignored)
-  config/
-  events/
-  mappings/
-  opts/
+  init.lua                   -- Registers each handler its `opts.events` flag enables
+  augment-command-palette.lua -- Config commands and key bindings in the palette
+  format-window-title.lua    -- Window title: zoom, tab index, process
+  new-tab-button-click.lua   -- Right click on the new tab button opens the launcher
+opts/                        -- This config's switches
+  init.lua                   -- Aggregates the tables below, merges `opts` overrides
+  config.lua                 -- Background opacity
+  events.lua                 -- One `enabled` flag per event handler
+  statusbar.lua              -- mosaic.wz options: preset, layout, tabs, hints
+  utils/config.lua           -- Config builder and strict mode
+utils/                       -- Glue code
+  chord.lua                  -- chord.wz plus the config's commands and leader hints
+  config.lua                 -- Configuration builder (fluent API)
+  overrides.lua              -- Loads `overrides/*.lua` and merges their fields
+  tab-title.lua              -- Tab title rules (shells, Neovim, Copilot)
+overrides/                   -- Your local changes (git-ignored, except README.md)
 ```
 
-## External plugins
+The plugins themselves are cloned into `$XDG_DATA_HOME/wezterm/jetpack`
+(default `~/.local/share/wezterm/jetpack`), one folder per plugin.
 
-`plugs/` is the boundary between the config and external plugins. Files in the
-rest of the config use `require "plugs.<name>"`; only plug wrappers call
-`wezterm.plugin.require()`.
+## Plugins
 
-| Plugin                                                 | Description                                              |
-| ------------------------------------------------------ | -------------------------------------------------------- |
-| [chord.wz](https://github.com/sravioli/chord.wz)       | Vim-style key notation, modal tables, key hints          |
-| [kanagawa.wz](https://github.com/sravioli/kanagawa.wz) | Colorscheme provider                                     |
-| [lantern.wz](https://github.com/sravioli/lantern.wz)   | InputSelector-backed wicks and flames                    |
-| [log.wz](https://github.com/sravioli/log.wz)           | Structured logging framework                             |
-| [memo.wz](https://github.com/sravioli/memo.wz)         | Memoization and state persistence                        |
-| [ribbon.wz](https://github.com/sravioli/ribbon.wz)     | Chainable builder for `wezterm.format()` item arrays     |
-| [sigil.wz](https://github.com/sravioli/sigil.wz)       | Icons, symbols, and identity colors                      |
-| [warp.wz](https://github.com/sravioli/warp.wz)         | String, filesystem, path, table, and maths utilities     |
+`plugins.lua` is the [jetpack.wz](https://github.com/sravioli/jetpack.wz) spec.
+Each entry names a repository, the release range it may update within, and how
+it is set up: `opts` go to the plugin's `setup`, `config` runs on the finished
+config. `jetpack-lock.json` pins the exact commit, so every machine loads the
+same code. The jetpack picker (`<leader>j`) syncs, updates, cleans, and undoes
+the last update.
 
-## Configuration load order
+| Plugin                                                      | Role                                                         |
+| ----------------------------------------------------------- | ------------------------------------------------------------ |
+| [jetpack.wz](https://github.com/sravioli/jetpack.wz)        | Installs, pins and updates the plugins below                 |
+| [warp.wz](https://github.com/sravioli/warp.wz)              | Shared utilities: logging, status-bar text, paths, processes |
+| [warden.wz](https://github.com/sravioli/warden.wz)          | Validates plugin options                                     |
+| [chord.wz](https://github.com/sravioli/chord.wz)            | Vim-notation keybindings and modal tables                    |
+| [lantern.wz](https://github.com/sravioli/lantern.wz)        | Appearance pickers, persisted across restarts                |
+| [harbor.wz](https://github.com/sravioli/harbor.wz)          | Workspaces and saved sessions                                |
+| [mosaic.wz](https://github.com/sravioli/mosaic.wz)          | Status and tab bars                                          |
+| [memo.wz](https://github.com/sravioli/memo.wz)              | Cache and persisted state                                    |
+| [sigil.wz](https://github.com/sravioli/sigil.wz)            | Process and file icons                                       |
+| [stargaze.wz](https://github.com/sravioli/stargaze.wz)      | Stars the plugins' GitHub repos                              |
+| [kanagawa](https://github.com/kanagawa-community/wezterm)   | Default colorscheme                                          |
 
-The entry point is `wezterm.lua`. The load order is:
+Code in this repository requires a plugin by its API module, for example
+`require "chord.api"` or `require "lantern.api"`. jetpack puts every pinned
+clone on `package.path`, and redirects `wezterm.plugin.require` to the same
+clones.
+
+## Load order
 
 ```text
 wezterm.lua
-    |
-    |--> local chord = require "plugs.chord"
-    |--> local lantern = require "plugs.lantern"
-    |--> require "events"                         -- registers event handlers
-    |       '--> events/init.lua
-    |             |--> Checks opts.events flags
-    |             |--> Conditionally loads each event module
-    |             |--> pcall(require, "overrides.events")
-    |             '--> require "events.format-tab-title"  (always)
-    |
-    '--> require("config")
-          :add(require "mappings.default")         -- default keybindings
-          :add(require("mappings.modes").config)   -- modal key tables
-          :init()
-            |
-            |--> config/init.lua chains:
-            |     appearance -> font -> tab-bar -> general -> gpu
-            |
-            |--> Shallow-merges queued modules
-            |--> pcall(require, "overrides.config")
-            '--> Wraps in wezterm.config_builder()
-
-      wezterm.lua (post-init)
-        |
-        |--> lantern.rekindle(config)              -- persisted Lantern state
-        |
-        '--> pcall(require, "overrides.mappings")
-        |     '--> require("plugs.chord").apply_overrides(config, overrides)
-        |
-        '--> chord.apply(config)                   -- command picker, overlay, conflicts
+  |--> clone jetpack.wz at its pinned tag, if missing
+  |--> utils/overrides.lua: load()            -- read every overrides/*.lua
+  |--> jetpack.setup(spec)                     -- clone and pin each plugin, then run
+  |                                            -- its `init` or `setup(opts)` in spec order
+  |--> require "events"                        -- handlers enabled in opts.events
+  |--> require("config")
+  |       :add(mappings.default)
+  |       :add(mappings.modes)
+  |       :init()                              -- appearance, font, tab-bar, general, gpu
+  |--> chord.use_harbor_status_hints()         -- Harbor's picker hints in the status bar
+  |--> jetpack.apply_to_config(config)         -- each spec's `config`, in order:
+  |       lantern.rekindle -> harbor.apply_to_config -> mosaic.apply_to_config
+  |--> chord.apply_overrides(...)              -- `mappings` of each override file
+  |--> chord.apply(config)                     -- command picker, key help, conflicts
+  '--> configure(config)                       -- `config` function of each override file
 ```
+
+Two consequences matter when you write an override:
+
+- Override files load before any plugin. At the top of a file, require only
+  `wezterm`; require plugins inside the `config` function.
+- The `config` function runs last. It wins over everything above, including a
+  theme or font restored by Lantern.
 
 ## Override system
 
-The `overrides/` directory is git-ignored. Use it for local changes instead of
-editing core files. Each target has an `init.lua` entry point.
+Local changes go in `overrides/*.lua`. Every file returns a table with any of
+these fields, and files load in name order, later files winning:
 
-| Override                      | Entry point                    | Merge point                       | Strategy                                      |
-| ----------------------------- | ------------------------------ | --------------------------------- | --------------------------------------------- |
-| `overrides/config/init.lua`   | `require "overrides.config"`   | `Configuration:init()`            | `tbl.merge("force", final_config, overrides)` |
-| `overrides/opts/init.lua`     | `require "overrides.opts"`     | `opts/init.lua`                   | `tbl.merge("force", opts, overrides)`         |
-| `overrides/events/init.lua`   | `require "overrides.events"`   | `events/init.lua`                 | `pcall` - silently skipped if absent          |
-| `overrides/mappings/init.lua` | `require "overrides.mappings"` | `wezterm.lua` after config init   | `chord.apply_overrides(config, overrides)`    |
+| Field      | Applied in                                  | Merge                                          |
+| ---------- | ------------------------------------------- | ---------------------------------------------- |
+| `log`      | warp's logger setup, for every plugin       | Deep merge                                     |
+| `opts`     | `opts/init.lua`                             | Deep merge over this config's switches         |
+| `plugins`  | Each plugin's `opts` in `plugins.lua`       | Deep merge per plugin; lists are replaced      |
+| `spec`     | `jetpack.setup`                             | An entry for a listed plugin replaces it       |
+| `mappings` | `chord.apply_overrides`, after the plugins  | chord's `disable` / `override` / `add` format  |
+| `config`   | Last line of `wezterm.lua`                  | A function that edits the finished config      |
 
-### overrides/config
-
-The entry point is `overrides/config/init.lua`. It must return a flat table of
-WezTerm config keys. This table is merged onto the final configuration at the
-end of `Configuration:init()`.
-
-```lua
--- overrides/config/init.lua
-return {
-  window_padding = { left = 10, right = 10, top = 10, bottom = 5 },
-  font_size = 12,
-}
-```
-
-`overrides/config` should not define `keys` or `key_tables`; keymaps are handled
-by `overrides/mappings`.
-
-### overrides/opts
-
-The entry point is `overrides/opts/init.lua`. It must return a table that
-**mirrors the structure of `opts/`**. The returned table is deep-merged with
-`"force"` behavior, so user values win.
-
-```lua
--- overrides/opts/init.lua
-return {
-  config = {
-    color = {
-      default_schemes = {
-        dark = "catppuccin-mocha",
-        light = "catppuccin-latte",
-      },
-    },
-  },
-  statusbar = {
-    enabled = true,
-    position = "top",
-  },
-  events = {
-    augment_command_palette = { enabled = false },
-  },
-}
-```
-
-You can split this into sub-files, but an aggregating
-`overrides/opts/init.lua` is still required because `opts/init.lua` requires
-`"overrides.opts"`.
-
-### overrides/events
-
-The entry point is `overrides/events/init.lua`. It is loaded after all default
-events are registered.
-
-```lua
--- overrides/events/init.lua
-require "overrides.events.my-custom-event"
-```
-
-### overrides/mappings
-
-The entry point is `overrides/mappings/init.lua`.
-[Chord](https://github.com/sravioli/chord.wz) applies these overrides to
-top-level `keys` and modal `key_tables`.
-
-```lua
--- overrides/mappings/init.lua
-local act = require("wezterm").action
-
-return {
-  keys = {
-    disable = { "<C-S-l>" },
-    add = {
-      { "<leader>g", require("plugs.lantern").light.gpu(), "GPU selector" },
-    },
-  },
-  key_tables = {
-    window_mode = { enabled = false },
-    lantern_mode = {
-      add = {
-        { "m", require("plugs.lantern").light "my-wick", "my wick" },
-      },
-    },
-  },
-}
-```
-
-See [Customization](Customization) for more examples.
+`utils/overrides.lua` checks each field's type and logs a warning for unknown
+fields, so a typo does not break the config. See
+[Customization](Customization) for examples of each field, and
+[`overrides/README.md`](https://github.com/sravioli/wezterm/blob/main/overrides/README.md)
+for the reference.
 
 ## Design patterns
 
 ### Fluent config builder
 
-The `Configuration` class (`utils/config.lua`) uses a fluent API:
+The `Configuration` class (`utils/config.lua`) queues modules and merges them:
 
 ```lua
-return Config:add("config.appearance")
+return Config:reset()
+  :add("config.appearance")
   :add("config.font")
   :add(require "mappings.default")
   :init()
 ```
 
-Each `:add()` call accepts a module path, table, or function. All queued modules
-are shallow-merged in order at `:init()` time. Strict mode is enabled through
-`wezterm.config_builder()` when `opts.utils.config.builder.enabled` is true.
+`:add()` accepts a module name, a table, or a function returning a table.
+`:init()` shallow-merges the queue in order, so each module owns its keys.
 
-### Plugin delegation
+WezTerm's `config_builder()` validates every key, but each assignment rebuilds
+the whole config (about 160 ms per load). It is therefore off by default. Run a
+strict check on demand:
 
-Local code delegates reusable behavior to standalone plugins:
-
-- [Chord](https://github.com/sravioli/chord.wz) translates Vim-style key
-  notation, registers key tables, applies mapping overrides, renders paginated
-  hint bars, and provides the command picker and key help overlay.
-- [Lantern](https://github.com/sravioli/lantern.wz) owns selector state,
-  built-in wicks/flames, persisted selection restore, and custom user wicks.
-- [Ribbon](https://github.com/sravioli/ribbon.wz) builds `wezterm.format()`
-  item arrays for tabs, status cells, and hints.
-- [Sigil](https://github.com/sravioli/sigil.wz) provides icons, process labels,
-  and identity colors.
-- [Warp](https://github.com/sravioli/warp.wz),
-  [Memo](https://github.com/sravioli/memo.wz), and
-  [Log](https://github.com/sravioli/log.wz) provide utility helpers,
-  persistence, and logging.
-
-### Lazy loading and cached discovery
-
-Several subsystems defer work until it is needed:
-
-- `utils/color.lua` lazily resolves colorscheme tables through
-  [Lantern](https://github.com/sravioli/lantern.wz).
-- [Lantern](https://github.com/sravioli/lantern.wz) wicks initialize their
-  flames the first time the wick opens.
-- Folder-backed flames are discovered through cached directory scans.
-- [Memo](https://github.com/sravioli/memo.wz)-backed caches avoid repeated
-  path, status bar, and selector work during a single WezTerm process.
-
-### Budget-aware rendering
-
-The status bar and tab bar share a fixed-width screen. `utils/bar-budget.lua`
-tracks rendered tab widths, left-status columns, new-tab button reservation,
-and total screen width. `utils/renderer.lua` uses that budget to select the
-best representation for each status module:
-
-```text
-full -> trim -> text -> icon -> hidden
+```sh
+WEZTERM_STRICT=1 wezterm ls-fonts --text a
 ```
 
-Modules with `can_hide = true` can be dropped entirely when the terminal is too
-narrow.
+### Key bindings
 
-Grouped modules (nested tables in the layout) are fitted together according to
-`opts.statusbar.fit`. The default `"exhaustive"` strategy tries every combination
-and keeps the one preserving the most information (visible modules, then
-modules showing text, then the least complete text grown first, so cells widen
-together). `"balanced"` shrinks every module to its icon before hiding any,
-then hands leftover columns back by `priority`; `"greedy"` fills left to
-right. Modules can offer shorter forms through `text.variants` and opt out of
-ellipsis truncation with `text.trim = false`.
-
-### Declarative keymapping
-
-Keybindings are written in Vim-style notation and processed by
-[Chord](https://github.com/sravioli/chord.wz):
+Bindings are written in Vim notation and translated by
+[chord.wz](https://github.com/sravioli/chord.wz):
 
 ```lua
 -- Vim syntax             --> WezTerm native
@@ -303,93 +158,84 @@ Keybindings are written in Vim-style notation and processed by
 "<M-CR>"                  --> { key = "Enter", mods = "ALT" }
 ```
 
-It also powers the hint system. It collects entries with descriptions, packs
-them into width-constrained pages, and returns
-[Ribbon](https://github.com/sravioli/ribbon.wz)-formatted segments for the
-status bar.
+`mappings/modes.lua` defines each mode with `key.mode(name, fn)`: the function
+receives the theme and returns the mode's label, colour and keys. chord
+registers the key tables, the hints, the command picker (`<leader><Space>`)
+and the key help overlay (`<leader>?`). `utils/chord.lua` adds this config's
+commands, the leader hint line, and Harbor's picker hints.
 
-### Condition combinators
+### Status and tab bars
 
-The `utils/conditions.lua` module provides composable predicates used in the
-renderer:
-
-```lua
-local C = require "utils.conditions"
-
-C.all(C.mode_active, C.not_(C.leader_active))
-C.any(C.has_workspace, C.leader_active)
-```
-
-Available combinators: `always`, `never`, `all(...)`, `any(...)`, `not_(...)`,
-`mode_active`, `mode_inactive`, `has_workspace`, `is_default_workspace`,
-`leader_active`, `leader_inactive`, `predicate(fn)`.
-
-### Structured logging
-
-The [log.wz](https://github.com/sravioli/log.wz) plugin provides structured
-logging with four levels (`DEBUG`, `INFO`, `WARN`, `ERROR`). The main config
-passes defaults through `opts/utils/config.lua`:
+[mosaic.wz](https://github.com/sravioli/mosaic.wz) draws both bars. Its options
+live in `opts/statusbar.lua`:
 
 ```lua
-log = {
-  enabled = true,
-  threshold = "INFO",
-  sinks = { default_enabled = true },
+{
+  position = "bottom",
+  preset = "powerline",
+  fit = "exhaustive",
+  layout = {
+    left = { "leader", "zoomed", "workspace", "harbor.session", "mode" },
+    center = { "notice" },
+    right = { "hints", { "cwd", "hostname", "clock", "battery" } },
+  },
+  modules = { mode = "chord.mode", hints = "chord.hints" },
 }
 ```
 
-Individual modules create tagged logger instances:
+- Dotted names are integrations from other plugins: `chord.mode` and
+  `chord.hints` show the active mode and its keys, `harbor.session` the
+  current session.
+- A nested table is a group that shares the free width. Each module tries its
+  full form, then its shorter `text.variants`, its text alone, its icon alone,
+  a truncated text, and finally hidden (only with `can_hide`). With
+  `fit = "exhaustive"` mosaic keeps the combination that shows the most.
+- While the leader is held, `chord.hints` shows the leader bindings through
+  `chord.leader_hint_layout` in `utils/chord.lua`.
+- Tabs use the preset's look; `utils/tab-title.lua` supplies the title text
+  through `tabs.title`.
+
+The `update_status` flag in `opts/events.lua` turns the whole bar off: mosaic
+is then never applied.
+
+### Pickers
+
+[lantern.wz](https://github.com/sravioli/lantern.wz) builds pickers on
+WezTerm's `InputSelector`. A *wick* is a picker; its *flames* list the choices
+(`glow`) and apply the chosen one (`ignite`). Choices persist across restarts:
+`lantern.rekindle(config)` restores them during `jetpack.apply_to_config`.
+
+### Logging
+
+warp's logger has four levels (`DEBUG`, `INFO`, `WARN`, `ERROR`) and one
+global setup in `plugins.lua`, which reaches the plugins' loggers too. Modules
+create tagged loggers:
 
 ```lua
-local log = require("plugs.log").new("Config", Opts.log.enabled)
+local log = require("warp.api").log.new "Config"
+log:error("Could not load module: %s", name)
 ```
+
+Set the level from an override file with `log = { threshold = "DEBUG" }`.
 
 ## GPU configuration
 
-The project uses WezTerm's WebGpu frontend with automatic adapter selection:
-
 - `config/gpu.lua` sets `front_end = "WebGpu"`.
-- `webgpu_power_preference` is `"LowPower"` when battery is below 35%, otherwise
-  `"HighPerformance"`.
-- `require("plugs.lantern").gpu().best()` selects the preferred adapter.
-- [Lantern](https://github.com/sravioli/lantern.wz) also exposes a manual GPU
-  selector through `lantern.light.gpu()`.
+- `webgpu_power_preference` is `"LowPower"` when the battery is below 35%,
+  otherwise `"HighPerformance"`. It is evaluated once per config load.
+- WezTerm picks the adapter. Lantern's GPU picker (`<leader>p`, then `g`)
+  enumerates adapters only when it opens, and persists the one you choose.
 
-See [Platform Setup](Platform-Setup) for OS-specific GPU recommendations.
-
-## Status bar modules
-
-The status bar is configured in `opts/statusbar.lua`. The default layout is:
-
-```text
-Left:   [ leader ] [ workspace ] [ mode ]
-Right:  [ keys | cwd | hostname | clock | battery ]
-```
-
-| Module      | Description                                      | Palette position |
-| ----------- | ------------------------------------------------ | ---------------- |
-| `leader`    | Lightning bolt icon when leader key is pressed   | -                |
-| `workspace` | Workspace icon + name                            | -                |
-| `mode`      | Active key table icon + label with dynamic color | -                |
-| `keys`      | Paginated [Chord](https://github.com/sravioli/chord.wz) hint bar from active key table | - |
-| `cwd`       | Git root or current directory with folder icon   | 1 (darkest)      |
-| `hostname`  | Hostname with monitor icon                       | 2                |
-| `clock`     | Time with day/night icon variants                | 3                |
-| `battery`   | Percentage with charge-state icon                | 4 (lightest)     |
-
-Right-status modules use a four-stop palette derived from `theme.ansi[5]`.
-Powerline arrow separators connect cells using the previous cell's background.
+See [Platform Setup](Platform-Setup) for OS-specific GPU notes.
 
 ## Event handlers
 
-| Event                     | File                                 | Description                                                             |
-| ------------------------- | ------------------------------------ | ----------------------------------------------------------------------- |
-| `format-tab-title`        | `events/format-tab-title.lua`        | Smart title: shell detection, [Sigil](https://github.com/sravioli/sigil.wz) icons, budget-aware truncation |
-| `update-status`           | `events/update-status.lua`           | Renders left + right status bars through the renderer pipeline          |
-| `format-window-title`     | `events/format-window-title.lua`     | `[Z] [tab/total] title` format with nvim special-casing                 |
-| `augment-command-palette` | `events/augment-command-palette.lua` | Adds [Lantern](https://github.com/sravioli/lantern.wz) actions, [Chord](https://github.com/sravioli/chord.wz) entries, and cache invalidation |
-| `new-tab-button-click`    | `events/new-tab-button-click.lua`    | Right-click shows launcher with domains                                 |
+| Event                     | File                                 | Description                                                    |
+| ------------------------- | ------------------------------------ | -------------------------------------------------------------- |
+| `augment-command-palette` | `events/augment-command-palette.lua` | Adds the config's commands and chord's key bindings to `<C-S-p>` |
+| `format-window-title`     | `events/format-window-title.lua`     | `[Z] [tab/total] title`, with Neovim special-cased             |
+| `new-tab-button-click`    | `events/new-tab-button-click.lua`    | Right click opens the launcher with domains                    |
 
-All event handlers except `format-tab-title` are conditionally loaded based on
-flags in `opts/events.lua`. See [Customization](Customization) to toggle or
-override them.
+Each one loads only when its flag in `opts/events.lua` is enabled.
+`format-tab-title` and `update-status` belong to mosaic.wz; Harbor registers
+its own handlers for sessions.

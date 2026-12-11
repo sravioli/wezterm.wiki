@@ -1,115 +1,137 @@
 # Customization
 
-You can change most behavior without editing core files. Use overrides for
-local config, [Chord](https://github.com/sravioli/chord.wz) for keymaps,
-[Lantern](https://github.com/sravioli/lantern.wz) for selectors, and
-`opts/statusbar.lua` for status bar layout.
+Change the config without editing tracked files: put your changes in
+`overrides/*.lua`. Everything in that folder except its README is git-ignored,
+so `git pull` never conflicts with them.
 
-## Using the override system
+## Override files
 
-The `overrides/` directory is git-ignored and supports four override targets.
-Each target has an `init.lua` entry point that is loaded via `require`:
+Create as many files as you like: `fonts.lua`, `work.lua`, `keys.lua`. They
+load in name order, and later files win; prefix a name to control the order
+(`90-work.lua` loads after `fonts.lua`). A name cannot contain a dot.
 
-| Override                      | Entry point                    | What it overrides                        | Merge strategy                              |
-| ----------------------------- | ------------------------------ | ---------------------------------------- | ------------------------------------------- |
-| `overrides/config/init.lua`   | `require "overrides.config"`   | Final WezTerm config values (non-keymap) | `tbl.merge("force", final_config, overrides)` |
-| `overrides/opts/init.lua`     | `require "overrides.opts"`     | Option tables (`opts/`)                  | Deep merge with `"force"`                   |
-| `overrides/events/init.lua`   | `require "overrides.events"`   | Event handler behavior                   | Loaded via `pcall`                          |
-| `overrides/mappings/init.lua` | `require "overrides.mappings"` | `keys` and `key_tables` transformations  | Applied by `plugs.chord`                    |
+Each file returns a table with any of these fields:
 
-### Overriding options
-
-Create `overrides/opts/init.lua`. The returned table must mirror the structure
-of `opts/` and is deep-merged with `"force"` behavior.
+| Field      | What it changes                                                   |
+| ---------- | ----------------------------------------------------------------- |
+| `log`      | warp's log options, for this config and every plugin              |
+| `opts`     | This config's switches (`opts/`), deep-merged                     |
+| `plugins`  | A plugin's setup options, deep-merged over `plugins.lua`          |
+| `spec`     | jetpack's plugin list: replace an entry or add a plugin           |
+| `mappings` | Key bindings, in [Chord](https://github.com/sravioli/chord.wz)'s override format |
+| `config`   | A function that edits the finished WezTerm config                 |
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/local.lua
+local wezterm = require "wezterm"
+
+---@type Override
 return {
-  config = {
-    color = {
-      opacity = 0.95,
-      default_schemes = {
-        dark = "catppuccin-mocha",
-        light = "catppuccin-latte",
-      },
-    },
+  log = { threshold = "DEBUG" },
+  opts = { events = { format_window_title = { enabled = false } } },
+  plugins = {
+    mosaic = { position = "top" },
+    kanagawa = { scheme = "dragon" },
   },
-  statusbar = {
-    position = "top",
-    layout = {
-      left = { "mode" },
-      right = { "cwd", "clock" },
-    },
+  mappings = {
+    keys = { disable = { "<C-S-l>" } },
   },
-  events = {
-    augment_command_palette = { enabled = false },
+  config = function(config)
+    config.font_size = 13
+  end,
+}
+```
+
+Rules worth knowing:
+
+- Require only `wezterm` at the top of a file. Override files load before
+  jetpack pins the plugins, so a top-level `require "lantern.api"` fails.
+  Require plugins inside `config`.
+- Tables merge key by key, but lists, such as a layout side or Harbor's
+  `roots`, are replaced whole.
+- `config` runs last, after every plugin. Anything WezTerm accepts goes there,
+  `wezterm.on` handlers included.
+- A field with the wrong type, or an unknown field, is skipped with a warning
+  in the debug overlay (`<C-S-l>`); the rest of the config still loads.
+
+The `---@type Override` annotation gives completion in editors that use
+LuaLS. See [`overrides/README.md`](https://github.com/sravioli/wezterm/blob/main/overrides/README.md)
+for the reference.
+
+## WezTerm options
+
+Set plain WezTerm options in `config`:
+
+```lua
+-- overrides/window.lua
+---@type Override
+return {
+  config = function(config)
+    config.window_padding = { left = 10, right = 10, top = 10, bottom = 5 }
+    config.scrollback_lines = 10000
+  end,
+}
+```
+
+## Switches
+
+`opts` mirrors the tables in `opts/`:
+
+| Switch                                  | Default | Effect                                  |
+| --------------------------------------- | ------- | --------------------------------------- |
+| `config.color.opacity`                  | `1`     | Window background opacity               |
+| `events.augment_command_palette.enabled` | `true` | Config commands in the command palette  |
+| `events.format_window_title.enabled`    | `true`  | Custom window title                     |
+| `events.new_tab_button_click.enabled`   | `true`  | Launcher on right click of the new tab button |
+| `events.update_status.enabled`          | `true`  | The mosaic status and tab bars          |
+| `utils.config.builder.enabled`          | `false` | WezTerm's validating config builder (`WEZTERM_STRICT=1` turns it on) |
+
+```lua
+-- overrides/switches.lua
+---@type Override
+return {
+  opts = {
+    config = { color = { opacity = 0.9 } },
+    events = { augment_command_palette = { enabled = false } },
   },
 }
 ```
 
-You can split options into multiple files, but an aggregating
-`overrides/opts/init.lua` is still required:
+## Plugin options
+
+`plugins.<name>` is deep-merged over that plugin's defaults in `plugins.lua`
+and passed to its `setup`. The names are `chord`, `lantern`, `harbor`,
+`mosaic`, `sigil`, `stargaze`, `kanagawa`, `ribbon` and `jetpack`. Each
+plugin's readme lists its options.
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/plugins.lua
+---@type Override
 return {
-  config = require "overrides.opts.config",
-  statusbar = require "overrides.opts.statusbar",
-  tabtitle = require "overrides.opts.tabtitle",
-  events = require "overrides.opts.events",
-}
-```
-
-### Overriding config values
-
-Create `overrides/config/init.lua`. It must return a flat table of WezTerm
-config keys. This table is merged onto the final config at
-`Configuration:init()` time.
-
-```lua
--- overrides/config/init.lua
-return {
-  window_padding = {
-    left = 10,
-    right = 10,
-    top = 10,
-    bottom = 5,
-  },
-  font_size = 12,
-}
-```
-
-`overrides/config/init.lua` cannot define `keys` or `key_tables`. Use
-`overrides/mappings/init.lua` for keybinding changes.
-
-### Overriding events
-
-Create `overrides/events/init.lua`. It is loaded via `pcall` at the end of
-`events/init.lua`, after all default events are registered.
-
-```lua
--- overrides/events/init.lua
-require "overrides.events.my-custom-event"
-```
-
-To disable built-in events, use an opts override:
-
-```lua
--- overrides/opts/init.lua
-return {
-  events = {
-    augment_command_palette = { enabled = false },
-    update_status = { enabled = false },
+  plugins = {
+    harbor = { sources = { projects = { roots = { "~/work", "~/oss" } } } },
+    stargaze = { unstar_on_uninstall = false },
   },
 }
 ```
 
-## Adding custom keybindings
+To pin a plugin elsewhere, or add one, use `spec`. An entry for a plugin that
+is already listed replaces it:
 
-Keybindings use [Chord](https://github.com/sravioli/chord.wz), so mappings can
-be written in Vim-style notation.
+```lua
+-- overrides/spec.lua
+---@type Override
+return {
+  spec = {
+    { "sravioli/chord.wz", tag = "1.3.0" },
+    "someone/extra.wz",
+  },
+}
+```
 
-### Syntax reference
+## Key bindings
+
+Bindings use [Chord](https://github.com/sravioli/chord.wz)'s Vim notation:
 
 ```text
 <C-a>       -> Ctrl+a
@@ -120,133 +142,232 @@ be written in Vim-style notation.
 <W-q>       -> Super/Windows+q
 ```
 
-### Adding bindings via overrides
-
-Use `overrides/mappings/init.lua`:
+`mappings` changes the top-level `keys` and each mode's `key_tables`, with
+three operations: `disable` removes bindings, `override` replaces a binding's
+action and description, and `add` appends new ones.
 
 ```lua
--- overrides/mappings/init.lua
+-- overrides/keys.lua
 local act = require("wezterm").action
 
+---@type Override
 return {
-  enabled = {
-    keys = true,
-    key_tables = true,
-  },
-
-  keys = {
-    disable = { "<C-S-l>" },
-    override = {
-      ["<C-S-d>"] = { rhs = act.ShowDebugOverlay, desc = "debug overlay" },
-    },
-    add = {
-      { "<C-S-o>", act.ShowLauncherArgs { flags = "FUZZY" }, "launcher" },
-    },
-  },
-
-  key_tables = {
-    window_mode = {
-      disable = { "q" },
+  mappings = {
+    keys = {
+      disable = { "<C-S-l>" },
       override = {
-        ["v"] = {
-          rhs = act.SplitHorizontal { domain = "CurrentPaneDomain" },
-          desc = "vsplit",
-        },
+        ["<C-S-d>"] = { rhs = act.ShowDebugOverlay, desc = "debug overlay" },
       },
       add = {
-        { "n", act.SpawnWindow, "new window" },
+        { "<C-S-o>", act.ShowLauncherArgs { flags = "FUZZY" }, "launcher" },
+      },
+    },
+    key_tables = {
+      window_mode = {
+        disable = { "q" },
+        override = {
+          ["v"] = {
+            rhs = act.SplitHorizontal { domain = "CurrentPaneDomain" },
+            desc = "vsplit",
+          },
+        },
+        add = {
+          { "n", act.SpawnWindow, "new window" },
+        },
       },
     },
   },
 }
 ```
 
-To disable an entire modal table:
+Turn off a whole mode with `key_tables = { window_mode = { enabled = false } }`,
+or every default binding with `enabled = { keys = false }`.
+
+A binding whose action comes from a plugin, such as a Lantern picker, cannot
+go in `mappings`: that table is read before the plugins load. Apply it from
+`config` instead:
 
 ```lua
--- overrides/mappings/init.lua
+-- overrides/gpu-key.lua
+---@type Override
 return {
-  key_tables = {
-    window_mode = { enabled = false },
+  config = function(config)
+    local lantern = require "lantern.api"
+    require("chord.api").apply_overrides(config, {
+      keys = { add = { { "<leader>g", lantern.light.gpu(), "GPU picker" } } },
+    })
+  end,
+}
+```
+
+## Status bar
+
+The status and tab bars are [mosaic.wz](https://github.com/sravioli/mosaic.wz).
+Its defaults are in `opts/statusbar.lua`; change them with `plugins.mosaic`:
+
+```lua
+-- overrides/bar.lua
+---@type Override
+return {
+  plugins = {
+    mosaic = {
+      position = "top",
+      preset = "bubbles",
+      layout = {
+        left = { "leader", "workspace", "mode" },
+        right = { "hints", { "git", "cwd", "clock" } },
+      },
+      options = {
+        clock = { format = "%H:%M" },
+        cwd = { home = "~" },
+      },
+    },
   },
 }
 ```
 
-## Creating custom Lantern wicks
+- `layout` replaces the default layout entirely, so restate every side you
+  keep. Keep `hints` and `mode` if you use the modes: they show the active
+  mode and its keys.
+- A nested table is a group: its modules share the free width and give up
+  detail before any of them disappears. `fit` picks how: `"exhaustive"` (the
+  default here) keeps the combination that shows the most, `"balanced"`
+  shrinks every module before hiding any, `"greedy"` fills left to right.
+- `options[name]` changes one module: its `cond`, `icon`, `text`, `can_hide`,
+  `priority`, or the module's own keys, such as the clock's `format`.
+- Presets: `powerline` (this config's), `minimal`, `bubbles`, `blocks`,
+  `brackets`, `pure`, `slanted` and `slanted-inverted`.
+
+mosaic also has `git`, `cpu`, `ram`, `network`, `disk`, `kube`, `media`,
+`process`, `ssh` and more modules. See mosaic's
+[configuration](https://github.com/sravioli/mosaic.wz/blob/main/docs/configuration.md)
+and [modules](https://github.com/sravioli/mosaic.wz/blob/main/docs/modules.md)
+pages.
+
+To turn the bar off: `opts = { events = { update_status = { enabled = false } } }`.
+
+## Tab titles
+
+mosaic draws the tabs in the preset's style. The title text comes from
+`utils/tab-title.lua`: a shell shows its icon and cwd, Neovim its icon and
+project folder, and GitHub Copilot its session. Titles that do not fit are cut
+on the right.
+
+To use your own rule, set mosaic's `tabs.title`. It receives the tab and the
+columns available, and returns the text:
+
+```lua
+-- overrides/tabs.lua
+---@type Override
+return {
+  plugins = {
+    mosaic = {
+      tabs = {
+        title = function(tab, max_cells)
+          local title = tab.tab_title ~= "" and tab.tab_title or tab.active_pane.title
+          return require("wezterm").truncate_right(title, max_cells)
+        end,
+      },
+    },
+  },
+}
+```
+
+## Colorschemes
+
+Pick a theme with `<leader>p` then `c`; Lantern remembers it across restarts.
+
+To change the default without the picker:
+
+- Another Kanagawa variant: `plugins = { kanagawa = { scheme = "dragon" } }`
+  (`wave`, `dragon` or `lotus`).
+- Any of Lantern's 29 themes:
+
+  ```lua
+  -- overrides/theme.lua
+  ---@type Override
+  return {
+    config = function(config)
+      local color = require("lantern.api").color
+      color.apply_scheme(config, color.scheme "catppuccin-mocha", "catppuccin-mocha")
+    end,
+  }
+  ```
+
+  This runs after Lantern restores your last pick, so it wins on every start.
+
+See [Recipes](Recipes#changing-the-default-colorscheme) for the theme names.
+
+## Custom Lantern pickers
 
 [Lantern](https://github.com/sravioli/lantern.wz) wraps WezTerm's
 [InputSelector](https://wezfurlong.org/wezterm/config/lua/keyassignment/InputSelector.html).
-A wick is the selector. A flame supplies choices with `glow()` and applies the
-selected choice with `ignite(config, ctx)`.
+A *wick* is a picker. A *flame* lists choices with `glow()` and applies the
+chosen one with `ignite(config, ctx)`.
 
-The main config loads it through `plugs/lantern.lua`, so user code should also
-import it through `plugs.lantern`.
-
-### Inline wick
-
-Register small selectors directly from an override or event module:
+Register a wick and bind it from `config`:
 
 ```lua
--- overrides/events/init.lua
-local lantern = require "plugs.lantern"
-
-lantern.add_wick("scrollback-size", {
-  title = "Lantern: scrollback size",
-  flames = {
-    {
-      glow = function()
-        return {
-          { id = "3500", label = "Default" },
-          { id = "10000", label = "Long" },
-          { id = "50000", label = "Archive" },
-        }
-      end,
-
-      ignite = function(config, ctx)
-        config.scrollback_lines = tonumber(ctx.choice.id)
-      end,
-    },
-  },
-})
-```
-
-Bind it through [Chord](https://github.com/sravioli/chord.wz) overrides:
-
-```lua
--- overrides/mappings/init.lua
+-- overrides/scrollback.lua
+---@type Override
 return {
-  key_tables = {
-    lantern_mode = {
-      add = {
-        { "m", require("plugs.lantern").light "scrollback-size", "scrollback" },
+  config = function(config)
+    local lantern = require "lantern.api"
+
+    lantern.add_wick("scrollback-size", {
+      title = "Lantern: scrollback size",
+      flames = {
+        {
+          glow = function()
+            return {
+              { id = "3500", label = "Default" },
+              { id = "10000", label = "Long" },
+              { id = "50000", label = "Archive" },
+            }
+          end,
+          ignite = function(cfg, ctx)
+            cfg.scrollback_lines = tonumber(ctx.choice.id)
+          end,
+        },
       },
-    },
-  },
+    })
+
+    require("chord.api").apply_overrides(config, {
+      key_tables = {
+        lantern_mode = {
+          add = { { "m", lantern.light "scrollback-size", "scrollback" } },
+        },
+      },
+    })
+  end,
 }
 ```
 
+`<leader>p` then `m` opens it.
+
+An inline flame's choice is not restored after a restart: Lantern restores
+choices before your `config` function registers the wick, and drops the saved
+choice with a warning. Add `persist = false` to such a wick, or use
+folder-backed flames.
+
 ### Folder-backed flames
 
-For larger preset collections, use `flame_dirs`. The wick scans the directory
-when it opens and then caches the discovered modules.
+Point `flame_dirs` at a folder of flame modules. The wick scans it when it
+opens and caches what it finds. Lantern records each choice's module, so the
+choice comes back after a restart. Keep the folder inside `overrides/`, where
+git ignores it:
 
 ```lua
--- overrides/events/init.lua
-local wezterm = require "wezterm"
-local lantern = require "plugs.lantern"
-
 lantern.add_wick("profiles", {
   title = "Lantern: profile",
-  flame_dirs = {
-    wezterm.config_dir .. "/lantern/profiles",
-  },
+  flame_dirs = { require("wezterm").config_dir .. "/overrides/lantern/profiles" },
 })
 ```
 
-Each flame module returns a table:
+Each module returns a flame:
 
 ```lua
--- lantern/profiles/work.lua
+-- overrides/lantern/profiles/work.lua
 local M = {}
 
 function M.glow()
@@ -255,192 +376,45 @@ end
 
 function M.ignite(config, ctx)
   config.default_prog = { "pwsh.exe", "-NoLogo" }
-  config.launch_menu = {
-    { label = ctx.choice.label, args = config.default_prog },
-  }
 end
 
 return M
 ```
+
+Only `.lua` files directly in `overrides/` load as override files, so
+subfolders are safe for flames.
 
 ### Wick options
 
-| Option              | Description                                      |
-| ------------------- | ------------------------------------------------ |
-| `title`             | Selector window title                            |
-| `flames`            | Inline flame tables or module names              |
-| `flame_dirs`        | Directories scanned for `.lua` flame modules     |
-| `sort_by`           | Choice field used for default sorting            |
-| `fuzzy`             | Enable fuzzy matching                            |
-| `alphabet`          | Quick-select shortcut alphabet                   |
-| `description`       | Prompt text in exact mode                        |
-| `fuzzy_description` | Prompt text in fuzzy mode                        |
-| `persist`           | Persist selected choices for `lantern.rekindle()` |
-| `comp`              | Custom comparator                                |
-| `format_choices`    | Custom choice formatter                          |
+| Option              | Description                                         |
+| ------------------- | --------------------------------------------------- |
+| `title`             | Picker title                                        |
+| `flames`            | Inline flame tables or module names                 |
+| `flame_dirs`        | Folders scanned for `.lua` flame modules            |
+| `sort_by`           | Choice field used for sorting                       |
+| `fuzzy`             | Start in fuzzy mode                                 |
+| `alphabet`          | Quick-select keys                                   |
+| `description`       | Prompt text in exact mode                           |
+| `fuzzy_description` | Prompt text in fuzzy mode                           |
+| `persist`           | Save the choice (default `true`)                    |
+| `comp`              | Custom comparator                                   |
+| `format_choices`    | Custom choice formatter                             |
 
-## Adding colorschemes
+## Events
 
-For a user colorscheme, register a custom
-[Lantern](https://github.com/sravioli/lantern.wz) wick or add a flame directory
-under your config. The flame can write either `color_scheme` or `colors` into
-the config override table.
+Turn a built-in handler off with its switch (see [Switches](#switches)). Add
+your own from `config`:
 
 ```lua
--- lantern/colors/my-scheme.lua
-local M = {}
-
-function M.glow()
-  return { id = "my-scheme", label = "My Scheme" }
-end
-
-function M.ignite(config)
-  config.color_scheme = "My Scheme"
-end
-
-return M
-```
-
-Register the directory:
-
-```lua
--- overrides/events/init.lua
+-- overrides/events.lua
 local wezterm = require "wezterm"
-local lantern = require "plugs.lantern"
 
-lantern.add_wick("my-colors", {
-  title = "Lantern: colors",
-  flame_dirs = {
-    wezterm.config_dir .. "/lantern/colors",
-  },
-})
-```
-
-Built-in color tables are available through
-`require("plugs.lantern").color`.
-
-## Adding a font preset
-
-Font presets are just flames that set font-related config fields.
-
-```lua
--- lantern/fonts/my-font.lua
-local wezterm = require "wezterm"
-local M = {}
-
-function M.glow()
-  return { id = "my-font", label = "My Font NF" }
-end
-
-function M.ignite(config)
-  config.font = wezterm.font "My Font NF"
-  config.font_size = 11
-  config.font_rules = {}
-end
-
-return M
-```
-
-## Toggling event handlers
-
-Each event handler can be individually enabled or disabled via `opts/events.lua`
-or an override:
-
-```lua
--- overrides/opts/init.lua
+---@type Override
 return {
-  events = {
-    augment_command_palette = { enabled = true },
-    format_window_title = { enabled = true },
-    new_tab_button_click = { enabled = true },
-    update_status = { enabled = true },
-  },
-}
-```
-
-Set `enabled = false` for any handler you want to disable. The
-`format-tab-title` event is always loaded.
-
-## Customizing the status bar
-
-The status bar is configured in `opts/statusbar.lua`.
-
-```lua
-{
-  enabled = true,
-  position = "bottom",
-  fancy = false,
-  flexible = true,
-  fit = "exhaustive", -- "exhaustive" | "balanced" | "greedy"
-
-  layout = {
-    left = { "leader", "workspace", "mode" },
-    right = { "keys", { "cwd", "hostname", "clock", "battery" } },
-  },
-}
-```
-
-Override it with `overrides/opts/init.lua`:
-
-```lua
--- overrides/opts/init.lua
-return {
-  statusbar = {
-    position = "top",
-    layout = {
-      right = { "cwd", "clock" },
-    },
-  },
-}
-```
-
-Layout rules:
-
-- Items in the `left` or `right` arrays are rendered in order.
-- Items wrapped in a nested table form a group. The renderer distributes
-  available width among group members using the `fit` strategy. With
-  `"exhaustive"` (default) every combination is scored by how much information
-  it preserves, and the least complete cells grow first. With `"balanced"`
-  every member shrinks to its icon before any is hidden; leftover width goes
-  to members with the highest `priority` (ties follow layout order), and
-  trimmed text is used only when it shows at least `min_text` columns.
-- A module's `text.variants` lists shorter forms (longest first) tried before
-  icon-only; `text.trim = false` disables ellipsis truncation.
-- Available modules: `leader`, `workspace`, `mode`, `keys`, `cwd`, `hostname`,
-  `clock`, `battery`.
-
-See [Architecture](Architecture) for details on budget-aware rendering and the
-four-stop color palette.
-
-## Customizing tab titles
-
-Tab titles are formatted by `events/format-tab-title.lua`. When a title does
-not fit the tab, it is truncated with an ellipsis. The truncation side is
-configured per title kind in `opts/tabtitle.lua`:
-
-```lua
-{
-  truncate = {
-    copilot_idle = "right", -- Copilot idle pane cwd
-    copilot_chat = "right", -- Copilot chat/session title
-    shell = "right",        -- shell cwd
-    neovim = "right",       -- Neovim cwd
-    default = "right",      -- any other title
-  },
-}
-```
-
-Valid modes are `"left"` (`…ator.rebupk`), `"middle"` (`plasm…ator`), and
-`"right"` (`plasma-csd-gen…`). Override them with `overrides/opts/init.lua`:
-
-```lua
--- overrides/opts/init.lua
-return {
-  tabtitle = {
-    truncate = {
-      shell = "left",
-      neovim = "middle",
-    },
-  },
+  config = function(_)
+    wezterm.on("window-config-reloaded", function(window)
+      window:toast_notification("wezterm", "config reloaded", nil, 2000)
+    end)
+  end,
 }
 ```

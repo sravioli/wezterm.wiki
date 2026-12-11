@@ -1,29 +1,31 @@
 # Recipes
 
-These examples use the [override system](Customization#using-the-override-system)
-so local changes stay out of core files.
+Each recipe is an override file: save it as `overrides/<any-name>.lua`. Files
+can be combined, or merged into one table. See
+[Customization](Customization#override-files) for the format.
 
 ---
 
 ## Changing the default colorscheme
 
-Create an override (all opts overrides go through `overrides/opts/init.lua`):
+Pick a theme with `<leader>p` then `c`: Lantern remembers it across restarts.
+To set a fixed default instead:
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/theme.lua
+---@type Override
 return {
-  config = {
-    color = {
-      default_schemes = {
-        dark = "catppuccin-mocha",
-        light = "catppuccin-latte",
-      },
-    },
-  },
+  config = function(config)
+    local color = require("lantern.api").color
+    color.apply_scheme(config, color.scheme "catppuccin-mocha", "catppuccin-mocha")
+  end,
 }
 ```
 
-Available built-in schemes (29):
+This wins over the picker on every start. For another Kanagawa variant,
+`plugins = { kanagawa = { scheme = "dragon" } }` is enough.
+
+Built-in schemes (29):
 
 | Family     | Variants                                                                            |
 | ---------- | ----------------------------------------------------------------------------------- |
@@ -38,14 +40,13 @@ Available built-in schemes (29):
 
 ---
 
-## Moving the tab/status bar to the top
+## Moving the bars to the top
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/top.lua
+---@type Override
 return {
-  statusbar = {
-    position = "top",
-  },
+  plugins = { mosaic = { position = "top" } },
 }
 ```
 
@@ -53,15 +54,41 @@ return {
 
 ## Minimalist status bar
 
-Show only the current directory and time:
+The mode, its key hints, the directory and the time:
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/minimal-bar.lua
+---@type Override
 return {
-  statusbar = {
-    layout = {
-      left = { "mode" },
-      right = { "cwd", "clock" },
+  plugins = {
+    mosaic = {
+      preset = "minimal",
+      layout = {
+        left = { "mode" },
+        right = { "hints", { "cwd", "clock" } },
+      },
+    },
+  },
+}
+```
+
+---
+
+## Adding system modules to the bar
+
+mosaic ships `cpu`, `ram`, `network`, `disk`, `git` and more:
+
+```lua
+-- overrides/system-bar.lua
+---@type Override
+return {
+  plugins = {
+    mosaic = {
+      layout = {
+        left = { "leader", "zoomed", "workspace", "harbor.session", "mode" },
+        center = { "notice" },
+        right = { "hints", { "git", "cpu", "ram", "cwd", "clock", "battery" } },
+      },
     },
   },
 }
@@ -72,152 +99,159 @@ return {
 ## Disabling the status bar entirely
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/no-bar.lua
+---@type Override
 return {
-  statusbar = {
-    enabled = false,
-  },
+  opts = { events = { update_status = { enabled = false } } },
 }
 ```
+
+The tab bar then falls back to WezTerm's own.
 
 ---
 
 ## Adjusting window transparency
 
 ```lua
--- overrides/opts/init.lua
+-- overrides/opacity.lua
+---@type Override
 return {
-  config = {
-    color = {
-      opacity = 0.9,  -- 0.0 (fully transparent) to 1.0 (fully opaque)
-    },
-  },
+  opts = { config = { color = { opacity = 0.9 } } },
 }
 ```
+
+`0.0` is fully transparent, `1.0` opaque. The opacity picker (`<leader>p` then
+`o`) changes it without a reload.
 
 ---
 
 ## Custom window padding
 
 ```lua
--- overrides/config/init.lua
+-- overrides/padding.lua
+---@type Override
 return {
-  window_padding = {
-    left = 10,
-    right = 10,
-    top = 10,
-    bottom = 5,
-  },
+  config = function(config)
+    config.window_padding = { left = 10, right = 10, top = 10, bottom = 5 }
+  end,
 }
 ```
 
 ---
 
-## Adding a new entry to the launch menu (Windows)
+## Adding entries to the launch menu
 
 ```lua
--- overrides/config/init.lua
+-- overrides/launch-menu.lua
+---@type Override
 return {
-  launch_menu = {
-    { label = "Nushell", args = { "nu" } },
-    { label = "Python REPL", args = { "python3" } },
-  },
+  config = function(config)
+    config.launch_menu = config.launch_menu or {}
+    table.insert(config.launch_menu, { label = "Nushell", args = { "nu" } })
+    table.insert(config.launch_menu, { label = "Python REPL", args = { "python3" } })
+  end,
 }
 ```
 
-These entries appear alongside the defaults when you press `Shift+Alt+T` or
-right-click the new tab button.
+They appear when you press `<S-M-t>` or right-click the new tab button.
 
 ---
 
-## Adding a direct GPU selector keybinding
+## Project folders for Harbor
 
-[Lantern](https://github.com/sravioli/lantern.wz) already exposes the GPU
-selector in Lantern mode (`<leader>p`, then `g`) and from the command palette.
-Add a direct binding only if you want one keystroke for adapter selection.
-
-For a direct keybinding via overrides:
+[Harbor](https://github.com/sravioli/harbor.wz)'s picker (`<leader>o`) lists
+the projects under `~/source`. To scan other folders:
 
 ```lua
--- overrides/mappings/init.lua
+-- overrides/projects.lua
+---@type Override
 return {
-  keys = {
-    add = {
-      { "<leader>g", require("plugs.lantern").light.gpu(), "GPU selector" },
-    },
+  plugins = {
+    harbor = { sources = { projects = { roots = { "~/work", "~/oss" } } } },
   },
 }
 ```
+
+The list replaces the default, so include `~/source` if you still want it.
+
+---
+
+## Adding a direct GPU picker key
+
+The GPU picker is already in Lantern mode (`<leader>p`, then `g`) and the
+command palette. For one key:
+
+```lua
+-- overrides/gpu-key.lua
+---@type Override
+return {
+  config = function(config)
+    local lantern = require "lantern.api"
+    require("chord.api").apply_overrides(config, {
+      keys = { add = { { "<leader>g", lantern.light.gpu(), "GPU picker" } } },
+    })
+  end,
+}
+```
+
+Plugin actions are bound from `config`: the `mappings` field is read before
+the plugins load.
 
 ---
 
 ## Keymap recipes
 
-All keymap overrides belong in `overrides/mappings/init.lua`.
-
 ### Disable one default binding
 
 ```lua
--- overrides/mappings/init.lua
+-- overrides/keys.lua
+---@type Override
 return {
-  keys = {
-    disable = { "<C-S-l>" },
-  },
+  mappings = { keys = { disable = { "<C-S-l>" } } },
 }
 ```
 
-### Disable an entire key table
+### Disable an entire mode
 
 ```lua
--- overrides/mappings/init.lua
+---@type Override
 return {
-  key_tables = {
-    window_mode = { enabled = false },
-  },
-}
-```
-
-### Disable all modal key tables
-
-```lua
--- overrides/mappings/init.lua
-return {
-  enabled = {
-    key_tables = false,
-  },
+  mappings = { key_tables = { window_mode = { enabled = false } } },
 }
 ```
 
 ### Replace an existing mapping
 
 ```lua
--- overrides/mappings/init.lua
 local act = require("wezterm").action
 
+---@type Override
 return {
-  key_tables = {
-    window_mode = {
-      override = {
-        ["v"] = { rhs = act.SplitHorizontal { domain = "CurrentPaneDomain" }, desc = "vsplit" },
+  mappings = {
+    key_tables = {
+      window_mode = {
+        override = {
+          ["v"] = { rhs = act.SplitHorizontal { domain = "CurrentPaneDomain" }, desc = "vsplit" },
+        },
       },
     },
   },
 }
 ```
 
-### Disable all default `keys` and keep only your own
+### Keep only your own top-level keys
 
 ```lua
--- overrides/mappings/init.lua
 local act = require("wezterm").action
 
+---@type Override
 return {
-  enabled = {
-    keys = false,
-  },
-  keys = {
-    add = {
-      { "<leader>h", act.ActivateKeyTable { name = "help_mode", one_shot = true }, "help" },
+  mappings = {
+    enabled = { keys = false },
+    keys = {
+      add = {
+        { "<leader>h", act.ActivateKeyTable { name = "help_mode", one_shot = true }, "help" },
+      },
     },
   },
 }
@@ -225,100 +259,77 @@ return {
 
 ---
 
-## Forcing a specific GPU backend
+## Changing the leader key or its timeout
+
+The leader is `<C-Space>` with a 1500 ms timeout:
 
 ```lua
--- overrides/config/init.lua
+-- overrides/leader.lua
+---@type Override
 return {
-  front_end = "OpenGL",  -- Options: "WebGpu", "OpenGL", "Software"
+  config = function(config)
+    config.leader = { key = "a", mods = "CTRL", timeout_milliseconds = 2000 }
+  end,
 }
 ```
 
-For WebGpu with a specific adapter:
+---
+
+## Forcing a GPU backend
 
 ```lua
--- overrides/config/init.lua
+-- overrides/gpu.lua
+---@type Override
+return {
+  config = function(config)
+    config.front_end = "OpenGL" -- or "WebGpu", "Software"
+  end,
+}
+```
+
+To keep one adapter, pick it in the GPU picker, or set it here:
+
+```lua
+config = function(config)
+  local gpus = require("wezterm").gui.enumerate_gpus()
+  config.webgpu_preferred_adapter = gpus[1]
+end,
+```
+
+---
+
+## Changing the font without the picker
+
+```lua
+-- overrides/font.lua
 local wezterm = require "wezterm"
-local gpus = wezterm.gui.enumerate_gpus()
 
+---@type Override
 return {
-  front_end = "WebGpu",
-  webgpu_preferred_adapter = gpus[1],  -- Select first available
+  config = function(config)
+    config.font = wezterm.font "JetBrains Mono"
+    config.font_size = 12
+    config.font_rules = {} -- drop the Monaspace rules for italic and bold
+  end,
 }
 ```
 
+This wins over a font picked with Lantern on every start.
+
 ---
 
-## Changing the font without the selector
+## Debug logging
 
 ```lua
--- overrides/config/init.lua
-local wezterm = require "wezterm"
-
+-- overrides/debug.lua
+---@type Override
 return {
-  font = wezterm.font("JetBrains Mono NF"),
-  font_size = 12,
-  font_rules = {},  -- Clear default font rules for a clean start
+  log = { threshold = "DEBUG" },
 }
 ```
 
----
-
-## Customizing key timeout
-
-The leader key has a 1000ms timeout by default. To change it:
-
-```lua
--- overrides/config/init.lua
-return {
-  leader = {
-    key = "Space",
-    mods = "CTRL",
-    timeout_milliseconds = 2000,  -- 2 seconds
-  },
-}
-```
-
----
-
-## Performance tuning for low-powered machines
-
-1. Reduce logging overhead:
-
-   ```lua
-   -- overrides/opts/init.lua
-   return {
-     utils = {
-       config = {
-         log = { enabled = false },
-       },
-     },
-   }
-   ```
-
-2. Use a lighter GPU backend:
-
-   ```lua
-   -- overrides/config/init.lua
-   return {
-     front_end = "OpenGL",
-     webgpu_force_fallback_adapter = true,
-   }
-   ```
-
-3. Simplify the status bar:
-
-   ```lua
-   -- overrides/opts/init.lua  (merge with the table above)
-   return {
-     statusbar = {
-       layout = {
-         left = { "mode" },
-         right = { "clock" },
-       },
-     },
-   }
-   ```
+Open the debug overlay (`<C-S-l>`) to read it. Turn logging off with
+`log = { enabled = false }`.
 
 ---
 

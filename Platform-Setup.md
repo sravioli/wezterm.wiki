@@ -51,16 +51,19 @@ wsl_domains = {
 }
 ```
 
-> Change the `username` values to match your WSL setup. Use the
-> [override system](Customization#using-the-override-system) to avoid editing
-> core files:
+> Change the `username` values to match your WSL setup. Use an
+> [override file](Customization#override-files) instead of editing
+> `config/general.lua`:
 >
 > ```lua
-> -- overrides/config/init.lua
+> -- overrides/wsl.lua
+> ---@type Override
 > return {
->   wsl_domains = {
->     { name = "WSL:Ubuntu", distribution = "Ubuntu", username = "your-user" },
->   },
+>   config = function(config)
+>     config.wsl_domains = {
+>       { name = "WSL:Ubuntu", distribution = "Ubuntu", username = "your-user" },
+>     }
+>   end,
 > }
 > ```
 
@@ -75,29 +78,31 @@ WSL domains appear in the launcher menu (right-click the new tab button or press
 
 ### GPU configuration (Windows)
 
-The default GPU backend is WebGpu with automatic adapter selection. On
-Windows, this typically selects:
+The front end is WebGpu, and WezTerm picks the adapter. On Windows this is
+usually:
 
 - DirectX 12 (via the D3D12 backend) on modern hardware
 - Vulkan if available and preferred
 
-[Lantern](https://github.com/sravioli/lantern.wz)'s GPU helper enumerates
-available adapters via `wezterm.gui.enumerate_gpus()` and selects the best one.
-Battery-aware power preference is also applied:
+[Lantern](https://github.com/sravioli/lantern.wz)'s GPU picker lists the
+adapters from `wezterm.gui.enumerate_gpus()` when it opens, and remembers the
+one you choose. The power preference follows the battery, once per config
+load:
 
 | Battery level | Power preference    |
 | ------------- | ------------------- |
 | &ge; 35%      | `"HighPerformance"` |
 | < 35%         | `"LowPower"`        |
 
-If you experience rendering issues, you can override the GPU backend:
+If you experience rendering issues, change the front end:
 
 ```lua
--- overrides/config/init.lua
+-- overrides/gpu.lua
+---@type Override
 return {
-  front_end = "OpenGL",
-  -- Or force a specific adapter:
-  -- webgpu_preferred_adapter = { ... }
+  config = function(config)
+    config.front_end = "OpenGL"
+  end,
 }
 ```
 
@@ -126,15 +131,18 @@ The `ssh_domains` table in `config/general.lua` is empty by default. To add SSH
 targets:
 
 ```lua
--- overrides/config/init.lua
+-- overrides/ssh.lua
+---@type Override
 return {
-  ssh_domains = {
-    {
-      name = "my-server",
-      remote_address = "server.example.com",
-      username = "user",
-    },
-  },
+  config = function(config)
+    config.ssh_domains = {
+      {
+        name = "my-server",
+        remote_address = "server.example.com",
+        username = "user",
+      },
+    }
+  end,
 }
 ```
 
@@ -159,10 +167,12 @@ AMD/Intel users: Mesa drivers with Vulkan support (via `vulkan-intel` or
 If you experience graphical glitches:
 
 ```lua
--- overrides/config/init.lua
+-- overrides/gpu.lua
+---@type Override
 return {
-  front_end = "OpenGL",
-  webgpu_force_fallback_adapter = true,
+  config = function(config)
+    config.front_end = "OpenGL"
+  end,
 }
 ```
 
@@ -187,8 +197,8 @@ On macOS, no `default_prog` is set - WezTerm uses your system default shell
 
 ### SSH domains
 
-Same as Linux - the `ssh_domains` table is empty by default. Add targets via
-[overrides](Customization#using-the-override-system).
+Same as Linux - the `ssh_domains` table is empty by default. Add targets with
+an [override file](Customization#override-files).
 
 ### GPU configuration (macOS)
 
@@ -197,17 +207,9 @@ Same as Linux - the `ssh_domains` table is empty by default. Add targets via
 | **Apple Silicon (M1/M2/M3/M4)** | WebGpu (Metal)   | Best performance, selected automatically |
 | **Intel Mac**                   | WebGpu or OpenGL | Metal still works; OpenGL is fallback    |
 
-The [Lantern](https://github.com/sravioli/lantern.wz) GPU helper prefers the
-Metal backend on Apple Silicon. No manual configuration should be needed.
-
-If you encounter issues:
-
-```lua
--- overrides/config/init.lua
-return {
-  front_end = "OpenGL",
-}
-```
+WezTerm picks the Metal adapter on its own. No manual configuration should be
+needed. If you encounter issues, set `front_end = "OpenGL"` as shown under
+[Linux](#gpu-configuration-linux).
 
 ### Fonts on macOS
 
@@ -240,6 +242,5 @@ The config automatically detects the running platform via the
 | `apple`         | macOS    | `/`            |
 | `linux`         | Linux    | `/`            |
 
-This value is memoized. It is resolved once and cached for the lifetime of the
-WezTerm process. Platform-specific code paths use `fs.is_win` (cached boolean)
-for fast checks without function call overhead.
+`fs.is_win` is computed once, when warp loads. Platform-specific code, such
+as the Windows shells and WSL domains in `config/general.lua`, checks it.

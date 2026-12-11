@@ -7,7 +7,7 @@ This is the short version. For the full contributing guide, see
 
 - [Report a bug](https://github.com/sravioli/wezterm/issues/new)
 - [Suggest a change](https://github.com/sravioli/wezterm/issues)
-- [Code of Conduct](https://github.com/sravioli/wezterm/blob/main/code_of_conduct.md)
+- [Code of Conduct](https://github.com/sravioli/wezterm/blob/main/.github/code_of_conduct.md)
 
 ## Getting started
 
@@ -20,24 +20,19 @@ This is the short version. For the full contributing guide, see
 
 ## What can you contribute?
 
-### Colorschemes
+### Colorschemes, fonts and pickers
 
-Add a [Lantern](https://github.com/sravioli/lantern.wz) flame under the
-relevant plugin or user flame directory. The file must export `glow()` and
-`ignite()` functions. See
-[Customization - Adding a colorscheme](Customization#adding-a-colorscheme) for
-the full template.
+The built-in themes, fonts and pickers live in
+[lantern.wz](https://github.com/sravioli/lantern.wz): contribute them there.
+Each choice is a flame module that exports `glow()` and `ignite()`. To try one
+locally first, see
+[Customization - Custom Lantern pickers](Customization#custom-lantern-pickers).
 
-### Font families
+### Plugins
 
-Add a font flame. See
-[Customization - Adding a font preset](Customization#adding-a-font-preset).
-
-### Lantern wicks
-
-Create a new wick with `require("plugs.lantern").add_wick(...)` and back it
-with inline flames, module flames, or `flame_dirs`. See
-[Customization - Creating custom Lantern wicks](Customization#creating-custom-lantern-wicks).
+The status bar, key bindings, workspaces and the other features come from the
+plugins listed in [Architecture](Architecture#plugins). Report bugs and send
+changes to the plugin's own repository.
 
 ### Bug fixes and features
 
@@ -61,6 +56,8 @@ with inline flames, module flames, or `flame_dirs`. See
 - Lazy loading: prefer `require` inside functions for heavy dependencies,
   or use plugin-level cached discovery when a feature depends on filesystem
   scans.
+- Format with [StyLua](https://github.com/JohnnyMorganz/StyLua): `stylua .`
+  uses the repository's `.stylua.toml`.
 
 ### Commit messages
 

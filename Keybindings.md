@@ -2,7 +2,7 @@
 
 All keybindings use Vim-style notation through
 [Chord](https://github.com/sravioli/chord.wz). The **leader key** is
-`<C-Space>` (`Ctrl+Space`) with a 1000ms timeout. Modifier keys:
+`<C-Space>` (`Ctrl+Space`) with a 1500 ms timeout. Modifier keys:
 
 | Notation   | Modifier        |
 | ---------- | --------------- |
@@ -17,15 +17,15 @@ Modes are activated via leader key combos. Press `<ESC>` to exit any mode.
 
 | Keys        | Mode    | Behavior                                                      |
 | ----------- | ------- | ------------------------------------------------------------- |
-| `<leader>h` | Help    | One-shot - shows all keybindings as a reference overlay       |
+| `<leader>h` | Help    | One-shot - hints for the global bindings, for one key         |
 | `<leader>w` | Window  | Sticky - stays active until `<ESC>` for pane management       |
 | `<leader>f` | Font    | Sticky - stays active until `<ESC>` for font size adjustments |
 | `<leader>c` | Copy    | Built-in - Vim-style text selection and navigation            |
 | `<leader>s` | Search  | Built-in - pattern matching and navigation                    |
 | `<leader>p` | [Lantern](https://github.com/sravioli/lantern.wz) | One-shot - quick access to Lantern selectors                  |
 
-Each mode shows prompts in the tab bar. If the terminal is narrow, the hints
-shorten or paginate. Hidden keys `<C-S-A-Left>` / `<C-S-A-Right>` move between
+Each mode shows its keys as hints in the status bar. If the window is narrow,
+the hints paginate. Hidden keys `<C-S-A-Left>` / `<C-S-A-Right>` move between
 hint pages.
 
 ## Command picker and key help
@@ -35,12 +35,22 @@ bindings:
 
 | Keys              | Action                                                    |
 | ----------------- | --------------------------------------------------------- |
-| `<leader><Space>` | Opens the searchable command picker                       |
-| `<leader>?`       | Opens the searchable keybinding overlay                   |
+| `<leader><Space>` | Searches every command and key binding                    |
+| `<leader>?`       | Opens the key help overlay, grouped by mode               |
 
-The command picker includes registered commands, configured keys, key-table
-entries, and WezTerm defaults. The key help overlay focuses on registered
-commands, top-level keys, and key-table entries.
+The command picker includes the config's commands, configured keys, key-table
+entries, and WezTerm's defaults. The key help overlay lists the top-level keys
+and each mode's keys.
+
+## Other leader bindings
+
+| Keys        | Action                                                                                      |
+| ----------- | ------------------------------------------------------------------------------------------- |
+| `<leader>o` | [Harbor](https://github.com/sravioli/harbor.wz) workspace and session picker                |
+| `<leader>b` | Previous workspace                                                                          |
+| `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
+
+While the leader is held, the status bar lists the leader bindings.
 
 ---
 
@@ -183,8 +193,9 @@ config choices. This mode is one-shot and exits after a single selection.
 
 ### Help mode
 
-Reference overlay showing default keybindings. This mode is one-shot: press any
-shown key to run it, or `<ESC>` to dismiss.
+Hints for the global bindings in the status bar. This mode is one-shot: press
+any shown key to run it, or `<ESC>` to dismiss. For a searchable list of every
+binding, use `<leader>?`.
 
 ---
 
@@ -223,10 +234,12 @@ These keybindings are always available (outside of any modal key table).
 | `<C-M-k>`              | Activate pane above                      |
 | `<C-M-l>`              | Activate pane to the right               |
 | `<S-M-t>`              | Show launcher                            |
+| `<C-S-q>`              | Save Harbor workspaces and quit          |
 | `<S-F1>` ... `<S-F24>` | Activate tab 1-24                        |
 
 ## Adding custom keybindings
 
-Keybindings are defined in `mappings/default.lua` using Vim-style notation that
-is automatically translated to WezTerm's native format. See the
-[Customization](Customization) wiki page for details and examples.
+Keybindings are defined in `mappings/default.lua` and `mappings/modes.lua`
+using Vim-style notation that is translated to WezTerm's native format. To
+change them, use the `mappings` field of an override file instead of editing
+those files: see [Customization - Key bindings](Customization#key-bindings).
