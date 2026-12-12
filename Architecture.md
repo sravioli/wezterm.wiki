@@ -104,14 +104,14 @@ Two consequences matter when you write an override:
 ## Override system
 
 Local changes go in `overrides/*.lua`. Every file returns a table with any of
-these fields, and files load in name order, later files winning:
+these fields, and files load in byte order of name, later files winning:
 
 | Field      | Applied in                                  | Merge                                          |
 | ---------- | ------------------------------------------- | ---------------------------------------------- |
 | `log`      | warp's logger setup, for every plugin       | Deep merge                                     |
 | `opts`     | `opts/init.lua`                             | Deep merge over this config's switches         |
 | `plugins`  | Each plugin's `opts` in `plugins.lua`       | Deep merge per plugin; lists are replaced      |
-| `spec`     | `jetpack.setup`                             | An entry for a listed plugin replaces it       |
+| `spec`     | `jetpack.setup`                             | An entry for a listed plugin is merged into it |
 | `mappings` | `chord.apply_overrides`, after the plugins  | chord's `disable` / `override` / `add` format  |
 | `config`   | Last line of `wezterm.lua`                  | A function that edits the finished config      |
 

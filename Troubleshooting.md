@@ -94,8 +94,9 @@ v7. Then port the edits to `overrides/*.lua`.
    dot in its name: `my.keys.lua` is skipped.
 3. Lists replace instead of merging. `layout.right = { "clock" }` drops
    everything else on the right side.
-4. Files load in name order and later files win. Two files setting the same
-   key: the last name alphabetically takes effect.
+4. Files load in byte order of name and later files win. Two files setting the
+   same key: the last name in byte order takes effect (`fonts.lua` after
+   `90-work.lua`, since digits sort first).
 
 ### `module 'lantern.api' not found` from an override
 

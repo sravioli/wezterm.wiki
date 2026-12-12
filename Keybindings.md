@@ -222,8 +222,8 @@ These keybindings are always available (outside of any modal key table).
 | `<C-S-u>`              | Character select (copy to clipboard)     |
 | `<C-S-w>`              | Close current tab (with confirmation)    |
 | `<C-S-z>`              | Toggle pane zoom state                   |
-| `<PageUp>`             | Scroll up by page                        |
-| `<PageDown>`           | Scroll down by page                      |
+| `<S-PageUp>`           | Scroll up by page                        |
+| `<S-PageDown>`         | Scroll down by page                      |
 | `<C-S-Insert>`         | Paste from primary selection             |
 | `<C-Insert>`           | Copy to primary selection                |
 | `<C-S-Space>`          | Quick select                             |

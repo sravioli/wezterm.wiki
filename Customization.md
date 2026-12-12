@@ -7,8 +7,10 @@ so `git pull` never conflicts with them.
 ## Override files
 
 Create as many files as you like: `fonts.lua`, `work.lua`, `keys.lua`. They
-load in name order, and later files win; prefix a name to control the order
-(`90-work.lua` loads after `fonts.lua`). A name cannot contain a dot.
+load in byte order, and later files win: digits sort before capitals, and
+capitals before lowercase, so `90-work.lua` loads before `fonts.lua`. Number
+every file to control the order (`10-fonts.lua`, `90-work.lua`). A name cannot
+contain a dot.
 
 Each file returns a table with any of these fields:
 
@@ -116,7 +118,7 @@ return {
 ```
 
 To pin a plugin elsewhere, or add one, use `spec`. An entry for a plugin that
-is already listed replaces it:
+is already listed is merged into it, so it keeps that plugin's setup:
 
 ```lua
 -- overrides/spec.lua
