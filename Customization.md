@@ -112,7 +112,7 @@ plugin's readme lists its options.
 return {
   plugins = {
     harbor = { sources = { projects = { roots = { "~/work", "~/oss" } } } },
-    stargaze = { unstar_on_uninstall = false },
+    kanagawa = { scheme = "dragon" },
   },
 }
 ```
@@ -128,6 +128,19 @@ return {
     { "sravioli/chord.wz", tag = "1.3.0" },
     "someone/extra.wz",
   },
+}
+```
+
+[stargaze.wz](https://github.com/sravioli/stargaze.wz) is off by default: it
+stars the plugins' GitHub repos from your own account, with `gh`. To turn it
+on:
+
+```lua
+-- overrides/stargaze.lua
+---@type Override
+return {
+  spec = { { "sravioli/stargaze.wz", enabled = true } },
+  plugins = { stargaze = { unstar_on_uninstall = false } },
 }
 ```
 
@@ -237,8 +250,9 @@ return {
   shrinks every module before hiding any, `"greedy"` fills left to right.
 - `options[name]` changes one module: its `cond`, `icon`, `text`, `can_hide`,
   `priority`, or the module's own keys, such as the clock's `format`.
-- Presets: `powerline` (this config's), `minimal`, `bubbles`, `blocks`,
-  `brackets`, `pure`, `slanted` and `slanted-inverted`.
+- Presets: `powerline` (this config's), `airline`, `blocks`, `brackets`,
+  `bubbles`, `classic`, `minimal`, `pure`, `rainbow`, `slanted`,
+  `slanted-inverted`, `split` and `tmux`.
 
 mosaic also has `git`, `cpu`, `ram`, `network`, `disk`, `kube`, `media`,
 `process`, `ssh` and more modules. See mosaic's

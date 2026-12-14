@@ -49,8 +49,7 @@ changes to the plugin's own repository.
 - Naming: `snake_case` for variables and functions, `PascalCase` for
   class-like types (e.g., `Config`, `Ribbon`, `Lantern.Wick`).
 - Type annotations: use LuaCATS `@class`, `@param`, `@return`, `@field`
-  annotations for all public APIs. The documentation is auto-generated from
-  these.
+  annotations for all public APIs.
 - Module pattern: modules typically create a local `M = {}` table, populate
   it, and `return M`.
 - Lazy loading: prefer `require` inside functions for heavy dependencies,
@@ -83,9 +82,9 @@ Types used in this project:
 | `docs`     | Documentation only          | Yes                  |
 | `test`     | Adding or updating tests    | Yes                  |
 | `ci`       | CI/CD changes               | Yes                  |
+| `build`    | Build system or dependencies | Yes                 |
 | `chore`    | Maintenance tasks           | No                   |
 | `hotfix`   | Urgent fix                  | Yes                  |
-| `release`  | Release preparation         | No                   |
 
 You can install [cocogitto](https://github.com/cocogitto/cocogitto) to validate
 your commits before pushing:

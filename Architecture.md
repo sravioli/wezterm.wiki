@@ -33,7 +33,7 @@ opts/                        -- This config's switches
   config.lua                 -- Background opacity
   events.lua                 -- One `enabled` flag per event handler
   statusbar.lua              -- mosaic.wz options: preset, layout, tabs, hints
-  utils/config.lua           -- Config builder and strict mode
+  utils/config.lua           -- Switches for the config builder and strict mode
 utils/                       -- Glue code
   chord.lua                  -- chord.wz plus the config's commands and leader hints
   config.lua                 -- Configuration builder (fluent API)
@@ -65,7 +65,7 @@ the last update.
 | [mosaic.wz](https://github.com/sravioli/mosaic.wz)          | Status and tab bars                                          |
 | [memo.wz](https://github.com/sravioli/memo.wz)              | Cache and persisted state                                    |
 | [sigil.wz](https://github.com/sravioli/sigil.wz)            | Process and file icons                                       |
-| [stargaze.wz](https://github.com/sravioli/stargaze.wz)      | Stars the plugins' GitHub repos                              |
+| [stargaze.wz](https://github.com/sravioli/stargaze.wz)      | Stars the plugins' GitHub repos (opt-in)                     |
 | [kanagawa](https://github.com/kanagawa-community/wezterm)   | Default colorscheme                                          |
 
 Code in this repository requires a plugin by its API module, for example
@@ -208,8 +208,8 @@ WezTerm's `InputSelector`. A *wick* is a picker; its *flames* list the choices
 ### Logging
 
 warp's logger has four levels (`DEBUG`, `INFO`, `WARN`, `ERROR`) and one
-global setup in `plugins.lua`, which reaches the plugins' loggers too. Modules
-create tagged loggers:
+global setup in `plugins.lua`, which reaches the plugins' loggers too. To log
+from your own code, create a tagged logger:
 
 ```lua
 local log = require("warp.api").log.new "Config"

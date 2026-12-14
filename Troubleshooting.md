@@ -227,7 +227,8 @@ about 160 ms per load. Unset it outside of checks.
 ### WSL domain not connecting
 
 1. WSL must be installed and running: `wsl --list --verbose`.
-2. The domains in `config/general.lua` use the user `sravioli`. Set your own:
+2. The domains in `config/general.lua` set no user, so WSL picks the
+   distribution's default user. To set one, or other distributions:
 
    ```lua
    -- overrides/wsl.lua

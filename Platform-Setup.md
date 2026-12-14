@@ -38,20 +38,19 @@ wsl_domains = {
   {
     name = "WSL:Ubuntu",
     distribution = "Ubuntu",
-    username = "sravioli",
     default_cwd = "~",
     default_prog = { "bash", "-i", "-l" },
   },
   {
     name = "WSL:Alpine",
     distribution = "Alpine",
-    username = "sravioli",
-    default_cwd = "/home/sravioli",
+    default_cwd = "~",
   },
 }
 ```
 
-> Change the `username` values to match your WSL setup. Use an
+> No `username` is set, so WezTerm uses the distribution's default user. To
+> change the distributions or set a user, use an
 > [override file](Customization#override-files) instead of editing
 > `config/general.lua`:
 >
@@ -112,9 +111,8 @@ the command palette, to interactively select a different adapter.
 ### Windows paths
 
 The config uses `$env:USERPROFILE/.config/wezterm` as the installation path on
-Windows. Path separators are handled by the
-[warp.wz](https://github.com/sravioli/warp.wz) filesystem module, which detects
-the platform and uses `\\` on Windows.
+Windows. The [warp.wz](https://github.com/sravioli/warp.wz) filesystem module
+accepts both `\` and `/`, and returns paths with `/` (`fs.home` included).
 
 ---
 
@@ -236,11 +234,11 @@ The config automatically detects the running platform via the
 [warp.wz](https://github.com/sravioli/warp.wz) filesystem module's
 `platform()` function, which parses `wezterm.target_triple`:
 
-| Triple contains | Platform | Path separator |
-| --------------- | -------- | -------------- |
-| `windows`       | Windows  | `\`            |
-| `apple`         | macOS    | `/`            |
-| `linux`         | Linux    | `/`            |
+| Triple contains | Platform |
+| --------------- | -------- |
+| `windows`       | Windows  |
+| `apple`         | macOS    |
+| `linux`         | Linux    |
 
 `fs.is_win` is computed once, when warp loads. Platform-specific code, such
 as the Windows shells and WSL domains in `config/general.lua`, checks it.
