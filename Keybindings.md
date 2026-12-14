@@ -13,16 +13,16 @@ All keybindings use Vim-style notation through
 
 ## Mode switching
 
-Modes are activated via leader key combos. Press `<ESC>` to exit any mode.
+Leader key combos activate the modes. Press `<ESC>` to exit any mode.
 
 | Keys        | Mode    | Behavior                                                      |
 | ----------- | ------- | ------------------------------------------------------------- |
-| `<leader>h` | Help    | One-shot - hints for the global bindings, for one key         |
-| `<leader>w` | Window  | Sticky - stays active until `<ESC>` for pane management       |
-| `<leader>f` | Font    | Sticky - stays active until `<ESC>` for font size adjustments |
-| `<leader>c` | Copy    | Built-in - Vim-style text selection and navigation            |
-| `<leader>s` | Search  | Built-in - pattern matching and navigation                    |
-| `<leader>p` | [Lantern](https://github.com/sravioli/lantern.wz) | One-shot - quick access to Lantern selectors                  |
+| `<leader>h` | Help    | One-shot: hints for the global bindings, for one key         |
+| `<leader>w` | Window  | Sticky: stays active until `<ESC>`, for pane management       |
+| `<leader>f` | Font    | Sticky: stays active until `<ESC>`, to change the font size   |
+| `<leader>c` | Copy    | Built-in: Vim-style text selection and navigation            |
+| `<leader>s` | Search  | Built-in: pattern matching and navigation                    |
+| `<leader>p` | [Lantern](https://github.com/sravioli/lantern.wz) | One-shot: quick access to the Lantern selectors               |
 
 Each mode shows its keys as hints in the status bar. If the window is narrow,
 the hints paginate. Hidden keys `<C-S-A-Left>` / `<C-S-A-Right>` move between
@@ -50,7 +50,7 @@ and each mode's keys.
 | `<leader>b` | Previous workspace                                                                          |
 | `<leader>j` | [jetpack](https://github.com/sravioli/jetpack.wz) picker: sync, update, undo, clean plugins |
 
-While the leader is held, the status bar lists the leader bindings.
+While you hold the leader, the status bar lists the leader bindings.
 
 ---
 
@@ -123,7 +123,7 @@ Pattern matching and search navigation.
 
 ### Font mode
 
-Interactive font size adjustment. This mode is sticky - it stays active
+Change the font size interactively. This mode is sticky: it stays active
 until you press `<ESC>`.
 
 <details>
@@ -239,7 +239,7 @@ These keybindings are always available (outside of any modal key table).
 
 ## Adding custom keybindings
 
-Keybindings are defined in `mappings/default.lua` and `mappings/modes.lua`
-using Vim-style notation that is translated to WezTerm's native format. To
+`mappings/default.lua` and `mappings/modes.lua` define the keybindings in
+Vim-style notation, and Chord translates them to WezTerm's native format. To
 change them, use the `mappings` field of an override file instead of editing
 those files: see [Customization - Key bindings](Customization#key-bindings).

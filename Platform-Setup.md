@@ -9,13 +9,13 @@ that differ by platform.
 
 ### Default program
 
-On Windows, the default shell is set to **PowerShell 7** (pwsh) with:
+On Windows, the config sets the default shell to PowerShell 7 (pwsh):
 
 ```lua
 default_prog = { "pwsh", "-NoLogo", "-ExecutionPolicy", "RemoteSigned", "-NoProfileLoadTime" }
 ```
 
-If PowerShell 7 is not installed, WezTerm will fall back to the system default
+If PowerShell 7 is not installed, WezTerm will use the system default instead
 (usually PowerShell 5 or CMD).
 
 ### Launch menu
@@ -31,7 +31,7 @@ The config provides a launch menu (`Shift+Alt+T`) with these entries:
 
 ### WSL domains
 
-Two WSL domains are pre-configured:
+The config defines two WSL domains:
 
 ```lua
 wsl_domains = {
@@ -66,7 +66,7 @@ wsl_domains = {
 > }
 > ```
 
-To verify your WSL distributions:
+To list your WSL distributions:
 
 ```powershell
 wsl --list --verbose
@@ -93,7 +93,7 @@ load:
 | &ge; 35%      | `"HighPerformance"` |
 | < 35%         | `"LowPower"`        |
 
-If you experience rendering issues, change the front end:
+If you see rendering issues, change the front end:
 
 ```lua
 -- overrides/gpu.lua
@@ -105,8 +105,8 @@ return {
 }
 ```
 
-Use that GPU selector with `<leader>p` then `g`, or launch `Lantern: GPU` from
-the command palette, to interactively select a different adapter.
+To select a different adapter, open the GPU picker with `<leader>p` then `g`,
+or run `Lantern: GPU` from the command palette.
 
 ### Windows paths
 
@@ -120,8 +120,8 @@ accepts both `\` and `/`, and returns paths with `/` (`fs.home` included).
 
 ### Default program
 
-On Linux, no `default_prog` is set - WezTerm uses your system default shell
-(typically `bash` or `zsh`).
+On Linux, the config sets no `default_prog`, so WezTerm uses your system
+default shell (typically `bash` or `zsh`).
 
 ### SSH domains
 
@@ -144,8 +144,8 @@ return {
 }
 ```
 
-SSH domains will appear in the launcher menu and can be accessed via the new tab
-button (right-click).
+SSH domains appear in the launcher menu. Right-click the new tab button to open
+it.
 
 ### GPU configuration (Linux)
 
@@ -156,13 +156,13 @@ WezTerm's WebGpu backend on Linux works with:
 | Wayland        | WebGpu (Vulkan)     | Best performance when Vulkan drivers are available |
 | X11            | WebGpu or OpenGL    | OpenGL is a reliable fallback                      |
 
-NVIDIA users: ensure you have the proprietary NVIDIA drivers installed.
-Nouveau drivers may cause rendering issues with WebGpu.
+NVIDIA users: install the proprietary NVIDIA drivers. Nouveau drivers may
+cause rendering issues with WebGpu.
 
 AMD/Intel users: Mesa drivers with Vulkan support (via `vulkan-intel` or
-`amdvlk` / `vulkan-radeon`) provide the best WebGpu experience.
+`amdvlk` / `vulkan-radeon`) give the best WebGpu results.
 
-If you experience graphical glitches:
+If you see graphical glitches, change the front end:
 
 ```lua
 -- overrides/gpu.lua
@@ -176,8 +176,8 @@ return {
 
 ### Fonts on Linux
 
-Ensure Nerd Font variants are installed via your package manager or manually
-placed in `~/.local/share/fonts/`:
+Install the Nerd Font variants with your package manager, or put them manually
+in `~/.local/share/fonts/`:
 
 ```sh
 # After installing fonts, rebuild the cache:
@@ -190,12 +190,12 @@ fc-cache -fv
 
 ### Default program
 
-On macOS, no `default_prog` is set - WezTerm uses your system default shell
-(typically `zsh`).
+On macOS, the config sets no `default_prog`, so WezTerm uses your system
+default shell (typically `zsh`).
 
 ### SSH domains
 
-Same as Linux - the `ssh_domains` table is empty by default. Add targets with
+As on Linux, the `ssh_domains` table is empty by default. Add targets with
 an [override file](Customization#override-files).
 
 ### GPU configuration (macOS)
@@ -203,22 +203,22 @@ an [override file](Customization#override-files).
 | Hardware                        | Backend          | Notes                                    |
 | ------------------------------- | ---------------- | ---------------------------------------- |
 | **Apple Silicon (M1/M2/M3/M4)** | WebGpu (Metal)   | Best performance, selected automatically |
-| **Intel Mac**                   | WebGpu or OpenGL | Metal still works; OpenGL is fallback    |
+| **Intel Mac**                   | WebGpu or OpenGL | Metal still works, OpenGL is the fallback |
 
-WezTerm picks the Metal adapter on its own. No manual configuration should be
-needed. If you encounter issues, set `front_end = "OpenGL"` as shown under
+WezTerm picks the Metal adapter on its own. You should not need manual
+configuration. If you see issues, set `front_end = "OpenGL"` as shown under
 [Linux](#gpu-configuration-linux).
 
 ### Fonts on macOS
 
-Install fonts via Homebrew:
+Install fonts with Homebrew:
 
 ```sh
 brew install --cask font-fira-code-nerd-font
 ```
 
-Or download manually from [nerdfonts.com](https://www.nerdfonts.com) and install
-via Font Book.
+You can also download them from [nerdfonts.com](https://www.nerdfonts.com) and
+install them with Font Book.
 
 Monaspace fonts:
 
@@ -230,7 +230,7 @@ brew install --cask font-monaspace
 
 ## Platform detection
 
-The config automatically detects the running platform via the
+The config detects the running platform automatically with the
 [warp.wz](https://github.com/sravioli/warp.wz) filesystem module's
 `platform()` function, which parses `wezterm.target_triple`:
 
@@ -240,5 +240,5 @@ The config automatically detects the running platform via the
 | `apple`         | macOS    |
 | `linux`         | Linux    |
 
-`fs.is_win` is computed once, when warp loads. Platform-specific code, such
+warp computes `fs.is_win` once, when it loads. Platform-specific code, such
 as the Windows shells and WSL domains in `config/general.lua`, checks it.

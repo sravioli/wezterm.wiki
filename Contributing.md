@@ -86,8 +86,8 @@ Types used in this project:
 | `chore`    | Maintenance tasks           | No                   |
 | `hotfix`   | Urgent fix                  | Yes                  |
 
-You can install [cocogitto](https://github.com/cocogitto/cocogitto) to validate
-your commits before pushing:
+You can install [cocogitto](https://github.com/cocogitto/cocogitto) to check
+your commits before you push:
 
 ```sh
 cog check

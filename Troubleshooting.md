@@ -1,6 +1,7 @@
 # Troubleshooting
 
-Common symptoms and fixes. If your problem isn't listed here, please
+This page lists common symptoms and their fixes. If your problem isn't listed
+here, please
 [open an issue](https://github.com/sravioli/wezterm/issues).
 
 Most problems leave a message in the debug overlay: press `<C-S-l>`, or read
@@ -13,7 +14,7 @@ the newest `wezterm-gui-log-*.txt` in WezTerm's runtime folder
 
 ### Config not loading after cloning
 
-Symptom: WezTerm starts with the stock appearance.
+Symptom: WezTerm opens with the stock appearance.
 
 1. Wrong clone path. WezTerm looks for `~/.config/wezterm/wezterm.lua`
    (`%USERPROFILE%/.config/wezterm/wezterm.lua` on Windows). The file must be
@@ -31,7 +32,7 @@ Symptom: WezTerm starts with the stock appearance.
    only nightly has. Install it from
    [wezfurlong.org/wezterm/installation](https://wezfurlong.org/wezterm/installation.html).
 
-3. Missing fonts. WezTerm still starts, but glyphs and icons look wrong.
+3. Missing fonts. WezTerm still opens, but glyphs and icons look wrong.
    Install:
    - [Fira Code NerdFont](https://www.nerdfonts.com)
    - [Monaspace Radon](https://github.com/githubnext/monaspace/releases/latest)
@@ -112,15 +113,15 @@ the `config` function, never at the top of the file.
 1. Check `opts.events.update_status.enabled` in your overrides: `false` turns
    mosaic off.
 2. Check `plugins.mosaic.enabled`: `false` clears the bar.
-3. Look for a `mosaic` warning in the debug overlay. An invalid option falls
-   back to its default and is logged.
+3. Look for a `mosaic` warning in the debug overlay. mosaic replaces an
+   invalid option with its default and logs it.
 
 ### Status bar elements are short or missing
 
-This is expected. When the bar does not fit, each module gives up detail
-before the bar gives up a module: full text, shorter variants, text only, icon
-only, truncated text, then hidden. Modules in a mode step aside for the key
-hints. Widen the window, or drop modules you do not need:
+This is expected. When the bar does not fit, each module drops detail before
+the bar drops a whole module. The steps are: full text, shorter variants, text
+only, icon only, truncated text, then hidden. While a mode is active, modules
+make room for the key hints. Widen the window, or drop modules you do not need:
 
 ```lua
 -- overrides/bar.lua
@@ -184,13 +185,13 @@ A custom scheme with unusual values in those slots gives unusual mode colours.
    [Customization - Custom Lantern pickers](Customization#custom-lantern-pickers).
 2. The file must end in `.lua`.
 3. The font must be installed on the system.
-4. Folder scans are cached: reload with `<C-S-r>`, or run "Invalidate cache"
+4. Lantern caches folder scans: reload with `<C-S-r>`, or run "Invalidate cache"
    from the command palette (`<C-S-p>`).
 
 ### Bold or italic looks wrong after switching font
 
 `config/font.lua` sets `font_rules` for Monaspace italics and bolds. Lantern's
-font flames replace them; a font set from an override should clear them with
+font flames replace them. A font set from an override should clear them with
 `config.font_rules = {}`. The picker's "reset" entry restores the defaults.
 
 ---
@@ -199,7 +200,7 @@ font flames replace them; a font set from an override should clear them with
 
 ### Terminal feels slow
 
-1. Logging at `DEBUG` adds overhead. Remove `log = { threshold = "DEBUG" }`
+1. Logging at `DEBUG` adds overhead. Delete `log = { threshold = "DEBUG" }`
    from your overrides, or turn logging off with `log = { enabled = false }`.
 2. Try another GPU front end:
 

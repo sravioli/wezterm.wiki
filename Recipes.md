@@ -1,7 +1,7 @@
 # Recipes
 
-Each recipe is an override file: save it as `overrides/<any-name>.lua`. Files
-can be combined, or merged into one table. See
+Each recipe is an override file: save it as `overrides/<any-name>.lua`. You can
+use several files, or merge them into one table. See
 [Customization](Customization#override-files) for the format.
 
 ---
@@ -106,7 +106,7 @@ return {
 }
 ```
 
-The tab bar then falls back to WezTerm's own.
+WezTerm then uses its own tab bar.
 
 ---
 
@@ -194,7 +194,7 @@ return {
 }
 ```
 
-Plugin actions are bound from `config`: the `mappings` field is read before
+Bind plugin actions from `config`. The loader reads the `mappings` field before
 the plugins load.
 
 ---
@@ -314,7 +314,7 @@ return {
 }
 ```
 
-This wins over a font picked with Lantern on every start.
+This wins over a font picked with Lantern on every launch.
 
 ---
 
@@ -335,9 +335,9 @@ Open the debug overlay (`<C-S-l>`) to read it. Turn logging off with
 
 ## Community gallery
 
-> This section is a placeholder for community-contributed setups. If you have a
-> cool configuration or colorscheme, consider
-> [contributing](Contributing) a screenshot and description!
+> This section is a placeholder for setups from the community. To add your
+> configuration or colorscheme, [contribute](Contributing) a screenshot and a
+> description.
 
 <!-- Add community setups here:
 ### @username's setup

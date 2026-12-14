@@ -44,7 +44,7 @@ return {
 }
 ```
 
-Rules worth knowing:
+Rules for override files:
 
 - Require only `wezterm` at the top of a file. Override files load before
   jetpack pins the plugins, so a top-level `require "lantern.api"` fails.
@@ -53,8 +53,9 @@ Rules worth knowing:
   `roots`, are replaced whole.
 - `config` runs last, after every plugin. Anything WezTerm accepts goes there,
   `wezterm.on` handlers included.
-- A field with the wrong type, or an unknown field, is skipped with a warning
-  in the debug overlay (`<C-S-l>`); the rest of the config still loads.
+- The loader skips a field with the wrong type, or an unknown field, and shows
+  a warning in the debug overlay (`<C-S-l>`). The rest of the config still
+  loads.
 
 The `---@type Override` annotation gives completion in editors that use
 LuaLS. See [`overrides/README.md`](https://github.com/sravioli/wezterm/blob/main/overrides/README.md)
@@ -218,7 +219,7 @@ return {
 ## Status bar
 
 The status and tab bars are [mosaic.wz](https://github.com/sravioli/mosaic.wz).
-Its defaults are in `opts/statusbar.lua`; change them with `plugins.mosaic`:
+Its defaults are in `opts/statusbar.lua`. Change them with `plugins.mosaic`:
 
 ```lua
 -- overrides/bar.lua
@@ -291,7 +292,7 @@ return {
 
 ## Colorschemes
 
-Pick a theme with `<leader>p` then `c`; Lantern remembers it across restarts.
+Pick a theme with `<leader>p` then `c`. Lantern remembers it across restarts.
 
 To change the default without the picker:
 
@@ -361,7 +362,7 @@ return {
 
 `<leader>p` then `m` opens it.
 
-An inline flame's choice is not restored after a restart: Lantern restores
+Lantern does not restore an inline flame's choice after a restart. It restores
 choices before your `config` function registers the wick, and drops the saved
 choice with a warning. Add `persist = false` to such a wick, or use
 folder-backed flames.
